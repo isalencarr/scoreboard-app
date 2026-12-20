@@ -10,11 +10,19 @@ const DEFAULT_REDIRECT = '/admin'
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams()
-  const { session, initializing, signInWithEmail, verifyEmailCode } = useAuth()
+  const {
+    session,
+    initializing,
+    signInWithEmail,
+    signInWithPassword,
+    verifyEmailCode,
+  } = useAuth()
   const { addToast } = useToast()
 
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
+  const [mode, setMode] = useState('password')
   const [sent, setSent] = useState(false)
   const [showCodeForm, setShowCodeForm] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -31,6 +39,20 @@ export default function LoginPage() {
 
   if (session) {
     return <Navigate to={next} replace />
+  }
+
+  async function handleSignInWithPassword(event) {
+    event.preventDefault()
+    setLoading(true)
+
+    try {
+      await signInWithPassword(email, password)
+      // A sessão chega via onAuthStateChange e o <Navigate> acima redireciona.
+    } catch {
+      addToast('E-mail ou senha incorretos.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function handleSendLink(event) {
@@ -62,49 +84,107 @@ export default function LoginPage() {
     }
   }
 
+  const emailField = (
+    <div>
+      <label
+        htmlFor="email"
+        className="mb-2 block text-sm text-foreground-muted"
+      >
+        E-mail
+      </label>
+      <Input
+        id="email"
+        type="email"
+        autoComplete="email"
+        required
+        placeholder="voce@exemplo.com"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+    </div>
+  )
+
+  const backHomeLink = (
+    <Link
+      to="/"
+      className="text-center text-sm text-foreground-subtle hover:text-foreground-muted"
+    >
+      Voltar para o início
+    </Link>
+  )
+
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center p-6">
       <div className="mb-8 text-center">
         <h1 className="text-3xl font-bold text-foreground">Entrar</h1>
         <p className="mt-3 text-sm text-foreground-muted">
-          Informe seu e-mail para receber um link de acesso. Sem senha.
+          {mode === 'password'
+            ? 'Use o e-mail e a senha que você recebeu.'
+            : 'Informe seu e-mail para receber um link de acesso. Sem senha.'}
         </p>
       </div>
 
-      {!sent && (
-        <form onSubmit={handleSendLink} className="flex flex-col gap-5">
+      {mode === 'password' && (
+        <form
+          onSubmit={handleSignInWithPassword}
+          className="flex flex-col gap-5"
+        >
+          {emailField}
+
           <div>
             <label
-              htmlFor="email"
+              htmlFor="password"
               className="mb-2 block text-sm text-foreground-muted"
             >
-              E-mail
+              Senha
             </label>
             <Input
-              id="email"
-              type="email"
-              autoComplete="email"
+              id="password"
+              type="password"
+              autoComplete="current-password"
               required
-              placeholder="voce@exemplo.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
           </div>
+
+          <Button type="submit" disabled={loading || !email || !password}>
+            {loading ? 'Entrando...' : 'Entrar'}
+          </Button>
+
+          <button
+            type="button"
+            onClick={() => setMode('link')}
+            className="text-sm text-accent hover:text-accent-hover"
+          >
+            Prefiro receber um link por e-mail
+          </button>
+
+          {backHomeLink}
+        </form>
+      )}
+
+      {mode === 'link' && !sent && (
+        <form onSubmit={handleSendLink} className="flex flex-col gap-5">
+          {emailField}
 
           <Button type="submit" disabled={loading || !email}>
             {loading ? 'Enviando...' : 'Enviar link de acesso'}
           </Button>
 
-          <Link
-            to="/"
-            className="text-center text-sm text-foreground-subtle hover:text-foreground-muted"
+          <button
+            type="button"
+            onClick={() => setMode('password')}
+            className="text-sm text-accent hover:text-accent-hover"
           >
-            Voltar para o início
-          </Link>
+            Entrar com e-mail e senha
+          </button>
+
+          {backHomeLink}
         </form>
       )}
 
-      {sent && (
+      {mode === 'link' && sent && (
         <div className="flex flex-col gap-5">
           <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-surface p-6 text-center">
             <MailCheck className="text-accent" size={32} />

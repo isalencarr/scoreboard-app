@@ -5,8 +5,9 @@ import { AuthContext } from './AuthContext'
 /**
  * Mantém a sessão do Supabase sincronizada com a árvore React.
  *
- * O login é sem senha: o usuário informa o e-mail, recebe um link mágico
- * (ou um código de 6 dígitos) e volta autenticado.
+ * Duas formas de entrar: link mágico por e-mail e e-mail com senha.
+ * A senha atende convidados sem depender de envio de e-mail, que esbarra
+ * no limite de 2 mensagens por hora do SMTP embutido do Supabase.
  *
  * @param {{ children: React.ReactNode }} props
  */
@@ -65,6 +66,23 @@ export function AuthProvider({ children }) {
   }, [])
 
   /**
+   * Entrada com senha, para contas criadas no painel do Supabase.
+   *
+   * @param {string} email
+   * @param {string} password
+   */
+  const signInWithPassword = useCallback(async (email, password) => {
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    })
+
+    if (error) {
+      throw error
+    }
+  }, [])
+
+  /**
    * Alternativa ao link: valida o código de 6 dígitos enviado por e-mail.
    *
    * @param {string} email
@@ -96,10 +114,18 @@ export function AuthProvider({ children }) {
       user: session?.user ?? null,
       initializing,
       signInWithEmail,
+      signInWithPassword,
       verifyEmailCode,
       signOut,
     }),
-    [session, initializing, signInWithEmail, verifyEmailCode, signOut]
+    [
+      session,
+      initializing,
+      signInWithEmail,
+      signInWithPassword,
+      verifyEmailCode,
+      signOut,
+    ]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
