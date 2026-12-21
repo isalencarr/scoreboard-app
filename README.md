@@ -126,6 +126,10 @@ A leitura de `games` ainda é pública neste momento: fechá-la é a migração
 `close_public_game_read`, que só pode ser aplicada depois que esta versão do
 app estiver em produção, porque banco e app dividem o mesmo projeto Supabase.
 
+A publicação do Realtime para o log de eventos é criada por migração, não
+pelo painel: quem recriar o banco a partir de `supabase/migrations/` não fica
+com um app mudo e sem causa aparente.
+
 O log de eventos saiu da leitura pública: ele só é lido na área do dono e o
 placar público não usa. As funções de ação gravam nele sem depender disso,
 porque rodam como `SECURITY DEFINER`.
