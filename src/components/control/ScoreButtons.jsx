@@ -1,25 +1,29 @@
 import { useToast } from '../../hooks/useToast'
 import { describeActionError, scorePoints } from '../../data/gameActions'
-import Button from '../ui/Button'
+import ControlButton from './ControlButton'
 import { reportError } from '../../lib/errors'
 
 /**
- * Botões de pontuação.
+ * Botões de pontuação de um time.
  *
  * Não travam enquanto a chamada está no ar: a soma acontece no banco, dentro
  * de uma transação que trava a linha, então toque repetido conta toda vez em
  * vez de se perder. Travar o botão era justamente o que fazia o operador
  * tocar de novo achando que não pegou.
  *
+ * `+2` é a cesta mais comum, então é o botão cheio e mais alto. A ordem 1-2-3
+ * fica como está para não brigar com o jeito de contar de quem opera. Tirar
+ * ponto é discreto porque o caminho normal de corrigir é desfazer.
+ *
  * @param {{
  *   gameId: string
  *   team: 'home' | 'away'
  *   controlToken: string | null
+ *   teamName: string
  * }} props
  */
-export default function ScoreButtons({ gameId, team, controlToken }) {
+export default function ScoreButtons({ gameId, team, controlToken, teamName }) {
   const { addToast } = useToast()
-  const label = team === 'home' ? 'Casa' : 'Visitante'
 
   async function changeScore(points) {
     if (!controlToken) return
@@ -38,33 +42,38 @@ export default function ScoreButtons({ gameId, team, controlToken }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
-      <span className="text-center text-sm text-foreground-muted">{label}</span>
-      <div className="grid grid-cols-3 gap-2">
+    <>
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-2">
         {[1, 2, 3].map((points) => (
-          <Button
+          <ControlButton
             key={points}
+            variant={points === 2 ? 'filled' : 'tinted'}
+            className={`ctl-score-btn ${points === 2 ? 'ctl-score-btn--key' : ''}`}
+            style={{ flex: points === 2 ? '1.35 1 0' : '1 1 0' }}
             onClick={() => changeScore(points)}
             disabled={!controlToken}
-            className="min-h-14 text-lg"
+            aria-label={`Somar ${points} para ${teamName}`}
           >
             +{points}
-          </Button>
+          </ControlButton>
         ))}
       </div>
-      <div className="grid grid-cols-3 gap-2">
+
+      <div className="mt-1 flex">
         {[1, 2, 3].map((points) => (
-          <Button
+          <ControlButton
             key={points}
-            variant="secondary"
+            variant="plain"
+            className="flex-1"
+            style={{ padding: 0, fontSize: 15 }}
             onClick={() => changeScore(-points)}
             disabled={!controlToken}
-            className="min-h-14 text-lg"
+            aria-label={`Tirar ${points} de ${teamName}`}
           >
-            -{points}
-          </Button>
+            −{points}
+          </ControlButton>
         ))}
       </div>
-    </div>
+    </>
   )
 }

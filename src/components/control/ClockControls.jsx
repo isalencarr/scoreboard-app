@@ -2,11 +2,15 @@ import { Pause, Play, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
 import { controlClock, describeActionError } from '../../data/gameActions'
-import Button from '../ui/Button'
+import ControlButton from './ControlButton'
 import { reportError } from '../../lib/errors'
 
 /**
  * Iniciar, pausar e zerar o cronômetro.
+ *
+ * Iniciar e pausar viraram um botão só, grande, na barra de baixo: são a ação
+ * mais repetida do jogo e nunca estão disponíveis ao mesmo tempo, então dois
+ * botões lado a lado gastavam metade do alvo com o que estava desabilitado.
  *
  * O tempo restante ao pausar é calculado no banco, a partir do `now()` do
  * servidor — antes vinha do relógio do aparelho de quem operava, então
@@ -37,33 +41,38 @@ export default function ClockControls({ gameId, controlToken, game }) {
     }
   }
 
+  const running = game.clock_running
+
   return (
-    <div className="flex items-center gap-2">
-      <Button
-        onClick={() => run('start', 'Erro ao iniciar o cronômetro.')}
-        disabled={disabled || game.clock_running}
-        className="gap-2"
-      >
-        <Play size={18} />
-        Iniciar
-      </Button>
-      <Button
-        variant="secondary"
-        onClick={() => run('stop', 'Erro ao pausar o cronômetro.')}
-        disabled={disabled || !game.clock_running}
-        className="gap-2"
-      >
-        <Pause size={18} />
-        Pausar
-      </Button>
-      <Button
-        variant="ghost"
-        onClick={() => run('reset', 'Erro ao zerar o cronômetro.')}
+    <>
+      <ControlButton
+        variant={running ? 'tinted' : 'filled'}
+        prominent
+        className="flex-1"
         disabled={disabled}
+        loading={busy}
+        onClick={() =>
+          run(
+            running ? 'stop' : 'start',
+            running
+              ? 'Erro ao pausar o cronômetro.'
+              : 'Erro ao iniciar o cronômetro.'
+          )
+        }
+      >
+        {running ? <Pause size={19} /> : <Play size={19} />}
+        {running ? 'Pausar' : 'Iniciar'}
+      </ControlButton>
+
+      <ControlButton
+        variant="plain"
+        icon
+        disabled={disabled}
+        onClick={() => run('reset', 'Erro ao zerar o cronômetro.')}
         aria-label="Zerar cronômetro"
       >
-        <RotateCcw size={18} />
-      </Button>
-    </div>
+        <RotateCcw size={20} />
+      </ControlButton>
+    </>
   )
 }

@@ -1,0 +1,398 @@
+/*
+ * Linguagem visual da tela de controle, derivada da Human Interface Guidelines
+ * da Apple: superfícies agrupadas, controle segmentado, barra translúcida e
+ * toque que encolhe e volta com mola.
+ *
+ * Escopo próprio (`.controls-ui`) em vez dos tokens do `@theme`: só a tela de
+ * controle fala esta linguagem por enquanto, e o placar público tem desenho
+ * próprio ainda por fazer. Quando as duas convergirem, isto sobe para o tema.
+ *
+ * Referência: designsystems.one/design-systems/apple-hig
+ */
+
+.controls-ui {
+  /* A tinta é o acento do próprio app: a HIG manda cada app tingir os
+     controles com a cor da sua marca, não com o azul do sistema. */
+  --ctl-tint: var(--color-accent);
+  --ctl-on-tint: #ffffff;
+
+  --ctl-label: var(--color-foreground);
+  --ctl-label-secondary: var(--color-foreground-muted);
+  --ctl-label-tertiary: var(--color-foreground-subtle);
+
+  --ctl-bg: var(--color-background);
+  --ctl-surface: var(--color-surface-hover);
+  --ctl-surface-raised: #212125;
+  --ctl-fill: rgba(120, 120, 128, 0.32);
+  --ctl-fill-strong: rgba(120, 120, 128, 0.44);
+  --ctl-separator: var(--color-border);
+  --ctl-danger: var(--color-danger);
+
+  /* Cantos: pequenos nos controles, maiores nas superfícies */
+  --ctl-radius-control: 8px;
+  --ctl-radius-card: 12px;
+  --ctl-radius-button: 14px;
+  --ctl-radius-sheet: 20px;
+  --ctl-radius-capsule: 9999px;
+
+  --ctl-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+
+  /* Movimento: mola, não curva de tempo */
+  --ctl-dur: 300ms;
+  --ctl-spring: linear(
+    0, 0.317, 0.79, 1.04, 1.098, 1.072, 1.027, 1.003, 0.996, 0.999, 1
+  );
+
+  letter-spacing: -0.2px;
+}
+
+/* ---------- Tipografia ---------- */
+
+.controls-ui .ctl-title {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+.controls-ui .ctl-score {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  font-variant-numeric: tabular-nums;
+}
+.controls-ui .ctl-headline {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+}
+.controls-ui .ctl-body {
+  font-size: 17px;
+  line-height: 22px;
+  letter-spacing: -0.4px;
+}
+.controls-ui .ctl-footnote {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.1px;
+  color: var(--ctl-label-secondary);
+}
+
+/* ---------- Botões ---------- */
+
+.controls-ui .ctl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 44px; /* alvo de toque de 44pt */
+  padding: 11px 18px;
+  border: none;
+  border-radius: var(--ctl-radius-control);
+  background: transparent;
+  color: var(--ctl-tint);
+  font: inherit;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* O retorno de toque é o controle inteiro encolhendo e esmaecendo, e
+     voltando com mola: é isso que dá a sensação de app nativo. */
+  transition:
+    transform var(--ctl-dur) var(--ctl-spring),
+    opacity 150ms ease-in-out;
+}
+.controls-ui .ctl-btn:active:not(:disabled) {
+  transform: scale(0.95);
+  opacity: 0.55;
+  transition: transform 90ms ease-in-out;
+}
+.controls-ui .ctl-btn:focus-visible {
+  outline: 3px solid var(--ctl-tint);
+  outline-offset: 2px;
+}
+.controls-ui .ctl-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.3;
+}
+
+.controls-ui .ctl-btn--filled {
+  background: var(--ctl-tint);
+  color: var(--ctl-on-tint);
+}
+.controls-ui .ctl-btn--tinted {
+  background: color-mix(in srgb, var(--ctl-tint) 32%, transparent);
+  color: var(--ctl-label);
+}
+.controls-ui .ctl-btn--gray {
+  background: var(--ctl-fill);
+  color: var(--ctl-label);
+}
+.controls-ui .ctl-btn--plain {
+  background: transparent;
+  font-weight: 400;
+}
+.controls-ui .ctl-btn--destructive {
+  background: transparent;
+  color: var(--ctl-danger);
+}
+.controls-ui .ctl-btn--prominent {
+  min-height: 50px;
+  border-radius: var(--ctl-radius-button);
+}
+.controls-ui .ctl-btn--icon {
+  min-width: 44px;
+  padding: 11px;
+  border-radius: var(--ctl-radius-capsule);
+}
+
+/* Botão de pontuar: alto, para o toque mirar de longe e sem olhar.
+   O teto existe para a tela larga: sem ele, num monitor os botões esticam
+   até virarem painéis, e o alvo já era grande o bastante muito antes disso. */
+.controls-ui .ctl-score-btn {
+  width: 100%;
+  min-height: 64px;
+  max-height: 132px;
+  border-radius: var(--ctl-radius-button);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+.controls-ui .ctl-score-btn--key {
+  min-height: 80px;
+  max-height: 168px;
+  font-size: 34px;
+}
+
+/* ---------- Controle segmentado ---------- */
+
+.controls-ui .ctl-segmented {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--ctl-fill);
+  gap: 2px;
+}
+.controls-ui .ctl-segmented button {
+  flex: 1;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ctl-label);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--ctl-dur) var(--ctl-spring),
+    box-shadow var(--ctl-dur) ease-in-out;
+}
+.controls-ui .ctl-segmented button[aria-selected='true'] {
+  background: var(--ctl-surface-raised);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  font-weight: 600;
+}
+.controls-ui .ctl-segmented button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ---------- Superfícies agrupadas ---------- */
+
+.controls-ui .ctl-group {
+  background: var(--ctl-surface);
+  border-radius: var(--ctl-radius-card);
+  overflow: hidden;
+}
+.controls-ui .ctl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 11px 16px;
+}
+.controls-ui .ctl-row + .ctl-row {
+  border-top: 0.5px solid var(--ctl-separator);
+}
+
+/* ---------- Barra translúcida ---------- */
+
+.controls-ui .ctl-bar {
+  background: color-mix(in srgb, var(--ctl-bg) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+.controls-ui .ctl-bar--top {
+  border-bottom: 0.5px solid var(--ctl-separator);
+}
+.controls-ui .ctl-bar--bottom {
+  border-top: 0.5px solid var(--ctl-separator);
+}
+
+/* ---------- Stepper ---------- */
+
+.controls-ui .ctl-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: var(--ctl-radius-control);
+  background: var(--ctl-fill);
+  overflow: hidden;
+}
+.controls-ui .ctl-stepper button {
+  flex: 1;
+  min-width: 48px;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--ctl-label);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 150ms ease-in-out;
+}
+.controls-ui .ctl-stepper button:active:not(:disabled) {
+  background: var(--ctl-fill-strong);
+}
+.controls-ui .ctl-stepper button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.controls-ui .ctl-stepper button + button {
+  border-left: 0.5px solid var(--ctl-separator);
+}
+
+/* ---------- Campo de texto ---------- */
+
+.controls-ui .ctl-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 14px;
+  border: none;
+  border-radius: var(--ctl-radius-control);
+  background: var(--ctl-fill);
+  color: var(--ctl-label);
+  font: inherit;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+  outline: none;
+  transition: box-shadow var(--ctl-dur) ease-in-out;
+}
+.controls-ui .ctl-input::placeholder {
+  color: var(--ctl-label-secondary);
+}
+.controls-ui .ctl-input:focus {
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--ctl-tint) 30%, transparent);
+}
+.controls-ui .ctl-input:disabled {
+  opacity: 0.4;
+}
+
+/* ---------- Folha ---------- */
+
+.controls-ui .ctl-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  animation: ctl-fade-in var(--ctl-dur) ease-in-out;
+}
+.controls-ui .ctl-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 0 16px calc(28px + env(safe-area-inset-bottom));
+  border-radius: var(--ctl-radius-sheet) var(--ctl-radius-sheet) 0 0;
+  background: var(--ctl-bg);
+  border-top: 0.5px solid var(--ctl-separator);
+  animation: ctl-sheet-up var(--ctl-dur) var(--ctl-spring);
+}
+@media (min-width: 640px) {
+  .controls-ui .ctl-sheet {
+    left: 50%;
+    right: auto;
+    width: 520px;
+    transform: translateX(-50%);
+    animation: none;
+  }
+}
+/* A alça que diz que a folha pode ser arrastada para fechar */
+.controls-ui .ctl-sheet__grabber {
+  display: block;
+  width: 36px;
+  height: 5px;
+  margin: 8px auto 12px;
+  border-radius: 3px;
+  background: var(--ctl-label-tertiary);
+}
+
+@keyframes ctl-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes ctl-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Indicadores ---------- */
+
+.controls-ui .ctl-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: ctl-spin 800ms linear infinite;
+}
+
+@keyframes ctl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.controls-ui .ctl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--ctl-radius-capsule);
+  background: color-mix(in srgb, var(--ctl-danger) 18%, transparent);
+  color: var(--ctl-danger);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+.controls-ui .ctl-badge--muted {
+  background: var(--ctl-fill);
+  color: var(--ctl-label-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls-ui .ctl-btn,
+  .controls-ui .ctl-segmented button {
+    transition-duration: 1ms;
+  }
+  .controls-ui .ctl-sheet,
+  .controls-ui .ctl-scrim {
+    animation-duration: 1ms;
+  }
+}

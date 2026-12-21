@@ -48,14 +48,12 @@ export default function TeamColorControls({
   }
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-4">
-      <ColorPicker
-        label="Cor da faixa"
-        value={currentColor}
-        previewText={game[nameField]}
-        onChange={changeColor}
-        disabled={disabled}
-      />
-    </div>
+    <ColorPicker
+      label={`Cor — ${game[nameField]}`}
+      value={currentColor}
+      previewText={game[nameField]}
+      onChange={changeColor}
+      disabled={disabled}
+    />
   )
 }

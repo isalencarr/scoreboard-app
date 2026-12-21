@@ -4,15 +4,18 @@ import { useToast } from '../../hooks/useToast'
 import { changePeriod, describeActionError } from '../../data/gameActions'
 import { periodLabel } from '../../lib/gameRules'
 import { reportError } from '../../lib/errors'
-import Button from '../ui/Button'
 
 /**
  * Avançar e voltar período.
  *
+ * Ficou um stepper, e não um controle segmentado com os quartos: a função
+ * `change_period` do banco anda um período por vez, e cada passo tem regra
+ * própria de falta e de cronômetro. Um segmentado prometeria pular de Q1 para
+ * Q4, que é uma coisa que o banco não sabe fazer.
+ *
  * O botão "OT" saiu: ele exigia um estado inalcançável (período além da
  * regulamentação com `is_overtime` falso) e nunca pôde ser clicado. Avançar
- * para além do último quarto já entra na prorrogação, e agora o banco também
- * acerta o cronômetro do OT.
+ * para além do último quarto já entra na prorrogação.
  *
  * @param {{
  *   gameId: string
@@ -39,26 +42,26 @@ export default function PeriodControls({ gameId, controlToken, game }) {
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <Button
-        variant="secondary"
-        onClick={() => move('previous')}
-        disabled={disabled || game.period <= 1}
-        aria-label="Período anterior"
-      >
-        <ChevronLeft size={18} />
-      </Button>
-      <span className="min-w-14 text-center text-sm text-foreground-muted">
+    <div className="flex items-center gap-3">
+      <span className="ctl-headline w-14 text-center tabular-nums">
         {periodLabel(game)}
       </span>
-      <Button
-        variant="secondary"
-        onClick={() => move('next')}
-        disabled={disabled}
-        aria-label="Próximo período"
-      >
-        <ChevronRight size={18} />
-      </Button>
+      <div className="ctl-stepper">
+        <button
+          onClick={() => move('previous')}
+          disabled={disabled || game.period <= 1}
+          aria-label="Período anterior"
+        >
+          <ChevronLeft size={18} />
+        </button>
+        <button
+          onClick={() => move('next')}
+          disabled={disabled}
+          aria-label="Próximo período"
+        >
+          <ChevronRight size={18} />
+        </button>
+      </div>
     </div>
   )
 }
