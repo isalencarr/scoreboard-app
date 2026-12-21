@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
-import { describeActionError, setClock } from '../../hooks/useGameActions'
+import { describeActionError, setClock } from '../../data/gameActions'
 import { formatClock, parseClock } from '../../lib/clock'
 import { reportError } from '../../lib/errors'
 import Button from '../ui/Button'

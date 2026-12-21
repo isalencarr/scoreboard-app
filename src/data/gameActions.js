@@ -1,4 +1,12 @@
-import { supabase } from '../lib/supabase'
+/**
+ * Ações da partida: uma função por chamada ao banco.
+ *
+ * Mora em `data/` e não em `hooks/` porque não é hook — são funções soltas
+ * que chamam RPC, sem estado nem ciclo de vida do React. O lugar antigo
+ * fazia parecer que precisavam de componente para rodar.
+ */
+
+import { supabase } from './supabase'
 
 /**
  * @typedef {Object} CreateGameInput

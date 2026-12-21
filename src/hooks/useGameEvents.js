@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase } from '../data/supabase'
 
 /**
  * Log de eventos de um jogo, do mais recente para o mais antigo, com novos

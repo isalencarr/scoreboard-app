@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
-import { changePeriod, describeActionError } from '../../hooks/useGameActions'
+import { changePeriod, describeActionError } from '../../data/gameActions'
 import { periodLabel } from '../../lib/gameRules'
 import { reportError } from '../../lib/errors'
 import Button from '../ui/Button'
