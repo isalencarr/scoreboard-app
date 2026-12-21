@@ -11,7 +11,6 @@ import PeriodControls from '../components/control/PeriodControls'
 import ScoreButtons from '../components/control/ScoreButtons'
 import TeamColorControls from '../components/control/TeamColorControls'
 import UndoButton from '../components/control/UndoButton'
-import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
 import { useGame } from '../hooks/useGame'
 import { periodLabel as formatPeriodLabel } from '../lib/gameRules'
@@ -26,12 +25,10 @@ export default function ControlPage() {
   const [finishing, setFinishing] = useState(false)
   const [ownerToken, setOwnerToken] = useState(null)
   const { addToast } = useToast()
-  const { user } = useAuth()
 
-  const { game, loading, error, realtimeStatus } = useGame(id)
+  const { game, isOwner, loading, error, realtimeStatus } = useGame(id)
 
   const urlToken = searchParams.get('token')
-  const isOwner = !!user && !!game && game.user_id === user.id
 
   // O dono chega pela área administrativa sem token na URL: busca o dele.
   useEffect(() => {

@@ -107,11 +107,24 @@ vivo" ficava sempre vazio.
 | `game_events`         | só o dono                | só pelas funções de ação               |
 | `game_control_tokens` | só o dono                | trigger na criação e rotação pelo dono |
 
-`games.user_id` aponta para `auth.users`. A leitura de `games` é pública de
-propósito: o placar existe para ser transmitido, e o tempo real do Supabase
-confere a mesma política para entregar as mudanças ao público. Em compensação,
-quem tem a chave anônima consegue listar os jogos (nomes de time e horários) —
-é o preço de não ter servidor próprio.
+`games.user_id` aponta para `auth.users`.
+
+O placar público lê um jogo por `get_public_game(id)`, que devolve o estado sem
+`user_id` e com um `is_owner` calculado para quem perguntou. As mudanças chegam
+por broadcast: um gatilho em `games` publica o mesmo estado no tópico
+`game:<id>`, e a política de `realtime.messages` deixa `anon` escutar tópicos
+de jogo, sem poder publicar neles.
+
+Esse arranjo existe para poder fechar a leitura da tabela. `postgres_changes`,
+que era o tempo real daqui, só entrega a linha que o papel do assinante
+poderia ler por SELECT — como quem assiste não tem conta, isso obrigava a
+deixar `games` legível por `anon`, e leitura aberta por linha é leitura aberta
+para listar tudo. Com o fanout fora da tabela, o SELECT pode sair sem levar o
+ao vivo junto.
+
+A leitura de `games` ainda é pública neste momento: fechá-la é a migração
+`close_public_game_read`, que só pode ser aplicada depois que esta versão do
+app estiver em produção, porque banco e app dividem o mesmo projeto Supabase.
 
 O log de eventos saiu da leitura pública: ele só é lido na área do dono e o
 placar público não usa. As funções de ação gravam nele sem depender disso,

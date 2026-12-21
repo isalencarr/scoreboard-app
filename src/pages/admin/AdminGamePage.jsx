@@ -12,7 +12,6 @@ import GameStatusBadge from '../../components/admin/GameStatusBadge'
 import ControlQRModal from '../../components/control/ControlQRModal'
 import Button from '../../components/ui/Button'
 import Modal from '../../components/ui/Modal'
-import { useAuth } from '../../hooks/useAuth'
 import { useGame } from '../../hooks/useGame'
 import { useGameClock } from '../../hooks/useGameClock'
 import { useGameEvents } from '../../hooks/useGameEvents'
@@ -33,9 +32,8 @@ import {
 
 export default function AdminGamePage() {
   const { id } = useParams()
-  const { user } = useAuth()
   const { addToast } = useToast()
-  const { game, loading, error } = useGame(id)
+  const { game, isOwner, loading, error } = useGame(id)
   const {
     events,
     loading: eventsLoading,
@@ -47,7 +45,6 @@ export default function AdminGamePage() {
   const [showRotateModal, setShowRotateModal] = useState(false)
   const [rotating, setRotating] = useState(false)
 
-  const isOwner = !!user && !!game && game.user_id === user.id
 
   useEffect(() => {
     if (!isOwner || !id) return
