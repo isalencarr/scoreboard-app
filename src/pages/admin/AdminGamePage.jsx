@@ -23,7 +23,7 @@ import {
 } from '../../hooks/useGameActions'
 import { useToast } from '../../hooks/useToast'
 import { formatClock } from '../../lib/clock'
-import { reportError } from '../../lib/telemetry'
+import { reportError } from '../../lib/errors'
 import {
   describeGameEvent,
   formatEventTime,

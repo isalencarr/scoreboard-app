@@ -1,7 +1,7 @@
 import { useToast } from '../../hooks/useToast'
 import { describeActionError, scorePoints } from '../../hooks/useGameActions'
 import Button from '../ui/Button'
-import { reportError } from '../../lib/telemetry'
+import { reportError } from '../../lib/errors'
 
 /**
  * Botões de pontuação.

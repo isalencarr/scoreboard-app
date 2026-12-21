@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
 import { describeActionError, setClock } from '../../hooks/useGameActions'
 import { formatClock, parseClock } from '../../lib/clock'
-import { reportError } from '../../lib/telemetry'
+import { reportError } from '../../lib/errors'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
 
