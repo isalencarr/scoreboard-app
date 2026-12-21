@@ -1,7 +1,9 @@
+import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import AdminShell from '../components/admin/AdminShell'
 import { formatScoreline } from '../lib/gameEvents'
 import { useMyGames } from '../hooks/useMyGames'
+import '../styles/ui.css'
 
 export default function HistoryPage() {
   const { games, loading, error } = useMyGames({ finishedOnly: true })
@@ -13,41 +15,46 @@ export default function HistoryPage() {
       backTo="/admin"
       backLabel="Meus jogos"
     >
-      {loading && <p className="text-foreground-muted">Carregando...</p>}
+      {loading && <p className="ui-secondary">Carregando...</p>}
 
       {error && (
-        <p className="text-danger">
+        <p className="ui-danger-text">
           Erro ao carregar histórico: {error.message}
         </p>
       )}
 
       {!loading && !error && games.length === 0 && (
-        <p className="text-foreground-muted">Nenhum jogo finalizado ainda.</p>
+        <div className="ui-empty">
+          <p className="ui-secondary">Nenhum jogo finalizado ainda.</p>
+        </div>
       )}
 
-      <div className="flex flex-col gap-3">
-        {games.map((game) => (
-          <Link
-            key={game.id}
-            to={`/admin/games/${game.id}`}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4 transition-colors hover:bg-surface-hover"
-          >
-            <div className="min-w-0">
-              <span className="truncate font-semibold text-foreground">
-                {game.home_team_name} x {game.away_team_name}
+      {games.length > 0 && (
+        <div className="ui-group">
+          {games.map((game) => (
+            <Link
+              key={game.id}
+              to={`/admin/games/${game.id}`}
+              className="ui-row ui-row--link"
+            >
+              <div className="min-w-0 flex-1">
+                <span className="ui-headline block truncate">
+                  {game.home_team_name} x {game.away_team_name}
+                </span>
+                <p className="ui-footnote mt-0.5">
+                  {game.finished_at
+                    ? new Date(game.finished_at).toLocaleString('pt-BR')
+                    : '-'}
+                </p>
+              </div>
+              <span className="ui-headline shrink-0 tabular-nums">
+                {formatScoreline(game)}
               </span>
-              <p className="mt-1 text-xs text-foreground-subtle">
-                {game.finished_at
-                  ? new Date(game.finished_at).toLocaleString('pt-BR')
-                  : '-'}
-              </p>
-            </div>
-            <span className="text-xl font-bold tabular-nums text-foreground">
-              {formatScoreline(game)}
-            </span>
-          </Link>
-        ))}
-      </div>
+              <ChevronRight className="ui-tertiary shrink-0" size={18} />
+            </Link>
+          ))}
+        </div>
+      )}
     </AdminShell>
   )
 }

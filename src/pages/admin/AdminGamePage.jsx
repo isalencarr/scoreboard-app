@@ -11,7 +11,7 @@ import AdminShell from '../../components/admin/AdminShell'
 import GameStatusBadge from '../../components/admin/GameStatusBadge'
 import ControlQRModal from '../../components/control/ControlQRModal'
 import Button from '../../components/ui/Button'
-import Modal from '../../components/ui/Modal'
+import Sheet from '../../components/ui/Sheet'
 import { useGame } from '../../hooks/useGame'
 import { useGameClock } from '../../hooks/useGameClock'
 import { useGameEvents } from '../../hooks/useGameEvents'
@@ -23,6 +23,7 @@ import {
 import { useToast } from '../../hooks/useToast'
 import { formatClock } from '../../lib/clock'
 import { reportError } from '../../lib/errors'
+import '../../styles/ui.css'
 import {
   describeGameEvent,
   formatEventTime,
@@ -105,7 +106,7 @@ export default function AdminGamePage() {
   if (loading) {
     return (
       <AdminShell title="Carregando..." backTo="/admin" backLabel="Meus jogos">
-        <p className="text-foreground-muted">Carregando jogo...</p>
+        <p className="ui-secondary">Carregando jogo...</p>
       </AdminShell>
     )
   }
@@ -117,7 +118,7 @@ export default function AdminGamePage() {
         backTo="/admin"
         backLabel="Meus jogos"
       >
-        <p className="text-danger">
+        <p className="ui-danger-text">
           {error ? error.message : 'Este jogo não existe.'}
         </p>
       </AdminShell>
@@ -127,12 +128,9 @@ export default function AdminGamePage() {
   if (!isOwner) {
     return (
       <AdminShell title="Sem acesso" backTo="/admin" backLabel="Meus jogos">
-        <p className="text-foreground-muted">
+        <p className="ui-secondary">
           Este jogo pertence a outra conta. Você pode ver o{' '}
-          <Link
-            to={`/scoreboard/${game.id}`}
-            className="text-accent hover:text-accent-hover"
-          >
+          <Link to={`/scoreboard/${game.id}`} className="ui-link">
             placar público
           </Link>
           , mas não administrá-lo.
@@ -154,145 +152,127 @@ export default function AdminGamePage() {
       backTo="/admin"
       backLabel="Meus jogos"
       actions={<GameStatusBadge status={game.status} />}
+      liveBadgeHideFor={game.id}
     >
       {/* Estado atual, atualizado em tempo real */}
-      <section className="mb-6 rounded-lg border border-border bg-surface p-6">
-        <div className="flex flex-wrap items-center justify-center gap-6 text-center">
-          <div className="min-w-32">
-            <p className="text-sm text-foreground-muted">
-              {game.home_team_name}
-            </p>
-            <p className="text-4xl font-bold tabular-nums text-foreground">
-              {game.home_score}
-            </p>
-            <p className="mt-1 text-xs text-foreground-subtle">
-              {game.home_fouls} faltas
-            </p>
+      <section className="ui-group mb-5 p-5">
+        <div className="flex items-center justify-center gap-5 text-center">
+          <div className="min-w-0 flex-1">
+            <p className="ui-footnote truncate">{game.home_team_name}</p>
+            <p className="ui-large-title tabular-nums">{game.home_score}</p>
+            <p className="ui-footnote">{game.home_fouls} faltas</p>
           </div>
 
-          <div className="min-w-28">
-            <p className="text-sm text-foreground-muted">
-              {formatPeriodLabel(game)}
-            </p>
-            <p className="text-3xl font-bold tabular-nums text-foreground">
-              {formatClock(clockSeconds)}
-            </p>
-            <p className="mt-1 text-xs text-foreground-subtle">
+          <div className="shrink-0">
+            <p className="ui-footnote">{formatPeriodLabel(game)}</p>
+            <p className="ui-title tabular-nums">{formatClock(clockSeconds)}</p>
+            <p className="ui-footnote">
               {game.clock_running ? 'rodando' : 'parado'}
             </p>
           </div>
 
-          <div className="min-w-32">
-            <p className="text-sm text-foreground-muted">
-              {game.away_team_name}
-            </p>
-            <p className="text-4xl font-bold tabular-nums text-foreground">
-              {game.away_score}
-            </p>
-            <p className="mt-1 text-xs text-foreground-subtle">
-              {game.away_fouls} faltas
-            </p>
+          <div className="min-w-0 flex-1">
+            <p className="ui-footnote truncate">{game.away_team_name}</p>
+            <p className="ui-large-title tabular-nums">{game.away_score}</p>
+            <p className="ui-footnote">{game.away_fouls} faltas</p>
           </div>
         </div>
       </section>
 
       {/* Ações sobre o jogo */}
-      <section className="mb-8 flex flex-wrap gap-3">
-        <Link to={controlPath}>
-          <Button className="gap-2">
-            <SlidersHorizontal size={16} />
-            Abrir controle
-          </Button>
-        </Link>
+      <Link to={controlPath} className="mb-5 block">
+        <Button prominent className="w-full gap-2">
+          <SlidersHorizontal size={18} />
+          Abrir controle
+        </Button>
+      </Link>
 
+      {/* As ações de link viram uma lista: são cinco, e cinco botões soltos
+          numa linha viram uma parede sem hierarquia no celular. */}
+      <p className="ui-footnote mb-2 ml-1">Compartilhar</p>
+      <section className="ui-group mb-6">
         <Link
           to={`/scoreboard/${game.id}`}
           target="_blank"
           rel="noopener noreferrer"
+          className="ui-row ui-row--link"
         >
-          <Button variant="secondary" className="gap-2">
-            <ExternalLink size={16} />
-            Placar público
-          </Button>
+          <span className="ui-body">Placar público</span>
+          <ExternalLink className="ui-tertiary" size={18} />
         </Link>
 
-        <Button
-          variant="secondary"
+        <button
+          type="button"
           onClick={handleCopyControlUrl}
           disabled={!controlToken}
-          className="gap-2"
+          className="ui-row ui-row--link w-full disabled:opacity-40"
         >
-          <Copy size={16} />
-          Copiar link de controle
-        </Button>
+          <span className="ui-body">Copiar link de controle</span>
+          <Copy className="ui-tertiary" size={18} />
+        </button>
 
-        <Button
-          variant="ghost"
+        <button
+          type="button"
           onClick={() => setShowQRModal(true)}
           disabled={!controlToken}
-          className="gap-2"
+          className="ui-row ui-row--link w-full disabled:opacity-40"
         >
-          <QrCode size={16} />
-          QR do controle
-        </Button>
+          <span className="ui-body">QR do controle</span>
+          <QrCode className="ui-tertiary" size={18} />
+        </button>
 
-        <Button
-          variant="ghost"
+        <button
+          type="button"
           onClick={() => setShowRotateModal(true)}
           disabled={!controlToken}
-          className="gap-2"
+          className="ui-row ui-row--link w-full disabled:opacity-40"
         >
-          <RefreshCw size={16} />
-          Gerar novo link
-        </Button>
+          <span className="ui-body ui-danger-text">Gerar novo link</span>
+          <RefreshCw className="ui-tertiary" size={18} />
+        </button>
       </section>
 
       {/* Histórico do jogo */}
       <section>
-        <h2 className="mb-4 text-xl font-semibold text-foreground">
+        <h2 className="ui-title mb-3">
           Histórico
           {!eventsLoading && events.length > 0 && (
-            <span className="ml-2 text-sm font-normal text-foreground-subtle">
-              {events.length}{' '}
-              {events.length === 1 ? 'evento' : 'eventos'}
+            <span className="ui-footnote ml-2">
+              {events.length} {events.length === 1 ? 'evento' : 'eventos'}
             </span>
           )}
         </h2>
 
-        {eventsLoading && (
-          <p className="text-foreground-muted">Carregando histórico...</p>
-        )}
+        {eventsLoading && <p className="ui-secondary">Carregando histórico...</p>}
 
         {eventsError && (
-          <p className="text-danger">
+          <p className="ui-danger-text">
             Erro ao carregar histórico: {eventsError.message}
           </p>
         )}
 
         {!eventsLoading && !eventsError && events.length === 0 && (
-          <p className="text-foreground-muted">
-            Nenhum evento registrado ainda. As ações do controle aparecem aqui.
-          </p>
+          <div className="ui-empty">
+            <p className="ui-secondary">
+              Nenhum evento registrado ainda. As ações do controle aparecem
+              aqui.
+            </p>
+          </div>
         )}
 
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
           {eventGroups.map((group) => (
             <div key={group.day}>
-              <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-foreground-subtle">
-                {group.day}
-              </h3>
-              <ol className="overflow-hidden rounded-lg border border-border bg-surface">
+              <p className="ui-footnote mb-2 ml-1">{group.day}</p>
+              <ol className="ui-group">
                 {group.events.map((event) => (
-                  <li
-                    key={event.id}
-                    className="flex items-baseline justify-between gap-4 border-b border-border px-4 py-2.5 last:border-b-0"
-                  >
-                    <span className="text-sm text-foreground">
+                  <li key={event.id} className="ui-row">
+                    <span className="ui-body">
                       {describeGameEvent(event, game)}
                     </span>
                     <time
                       dateTime={event.created_at}
-                      className="shrink-0 text-xs tabular-nums text-foreground-subtle"
+                      className="ui-footnote shrink-0 tabular-nums"
                     >
                       {formatEventTime(event.created_at)}
                     </time>
@@ -310,28 +290,27 @@ export default function AdminGamePage() {
         url={controlUrl}
       />
 
-      <Modal
+      <Sheet
         isOpen={showRotateModal}
         onClose={() => setShowRotateModal(false)}
-        title="Gerar novo link de controle"
+        title="Novo link"
+        closeLabel="Cancelar"
       >
-        <p className="text-sm text-foreground-muted">
+        <p className="ui-footnote mb-5">
           O link e o QR code atuais deixam de funcionar na hora. Quem estiver
           operando o placar precisa receber o link novo para continuar.
         </p>
-        <div className="mt-6 flex justify-end gap-3">
-          <Button
-            variant="secondary"
-            onClick={() => setShowRotateModal(false)}
-            disabled={rotating}
-          >
-            Cancelar
-          </Button>
-          <Button onClick={handleRotateToken} disabled={rotating}>
-            {rotating ? 'Gerando...' : 'Gerar novo link'}
-          </Button>
-        </div>
-      </Modal>
+        <Button
+          variant="destructive"
+          prominent
+          className="w-full"
+          onClick={handleRotateToken}
+          loading={rotating}
+          style={{ background: 'var(--ui-fill)' }}
+        >
+          Gerar novo link de controle
+        </Button>
+      </Sheet>
     </AdminShell>
   )
 }

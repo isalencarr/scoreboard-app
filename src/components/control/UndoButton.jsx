@@ -13,6 +13,9 @@ import { reportError } from '../../lib/errors'
  * período ficam de fora: desfazê-los exigiria guardar o estado anterior
  * inteiro, e meio desfeito é pior que não desfeito.
  *
+ * Mora na barra de baixo, ao alcance do polegar: é a correção de um toque
+ * errado, e um toque errado precisa ser desfeito rápido.
+ *
  * @param {{ gameId: string, controlToken: string | null }} props
  */
 export default function UndoButton({ gameId, controlToken }) {
@@ -35,13 +38,14 @@ export default function UndoButton({ gameId, controlToken }) {
 
   return (
     <Button
-      variant="secondary"
+      variant="plain"
+      icon
       onClick={handleUndo}
-      disabled={!controlToken || busy}
-      className="gap-2"
+      disabled={!controlToken}
+      loading={busy}
+      aria-label="Desfazer última ação"
     >
-      <Undo2 size={18} />
-      Desfazer
+      <Undo2 size={20} />
     </Button>
   )
 }

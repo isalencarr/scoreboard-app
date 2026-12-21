@@ -2,9 +2,10 @@ import { MailCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import Button from '../components/ui/Button'
-import Input from '../components/ui/Input'
+import Field from '../components/ui/Field'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
+import '../styles/ui.css'
 
 const DEFAULT_REDIRECT = '/admin'
 
@@ -31,7 +32,7 @@ export default function LoginPage() {
 
   if (initializing) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background text-foreground-muted">
+      <div className="ui-root ui-secondary flex h-dvh items-center justify-center bg-background">
         Carregando...
       </div>
     )
@@ -85,39 +86,29 @@ export default function LoginPage() {
   }
 
   const emailField = (
-    <div>
-      <label
-        htmlFor="email"
-        className="mb-2 block text-sm text-foreground-muted"
-      >
-        E-mail
-      </label>
-      <Input
-        id="email"
-        type="email"
-        autoComplete="email"
-        required
-        placeholder="voce@exemplo.com"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-    </div>
+    <Field
+      id="email"
+      label="E-mail"
+      type="email"
+      autoComplete="email"
+      required
+      placeholder="voce@exemplo.com"
+      value={email}
+      onChange={(e) => setEmail(e.target.value)}
+    />
   )
 
   const backHomeLink = (
-    <Link
-      to="/"
-      className="text-center text-sm text-foreground-subtle hover:text-foreground-muted"
-    >
+    <Link to="/" className="ui-footnote text-center">
       Voltar para o início
     </Link>
   )
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center p-6">
+    <div className="ui-root mx-auto flex min-h-dvh max-w-md flex-col justify-center bg-background p-6 text-foreground">
       <div className="mb-8 text-center">
-        <h1 className="text-3xl font-bold text-foreground">Entrar</h1>
-        <p className="mt-3 text-sm text-foreground-muted">
+        <h1 className="ui-large-title">Entrar</h1>
+        <p className="ui-footnote mt-2">
           {mode === 'password'
             ? 'Use o e-mail e a senha que você recebeu.'
             : 'Informe seu e-mail para receber um link de acesso. Sem senha.'}
@@ -131,31 +122,29 @@ export default function LoginPage() {
         >
           {emailField}
 
-          <div>
-            <label
-              htmlFor="password"
-              className="mb-2 block text-sm text-foreground-muted"
-            >
-              Senha
-            </label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
+          <Field
+            id="password"
+            label="Senha"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
 
-          <Button type="submit" disabled={loading || !email || !password}>
-            {loading ? 'Entrando...' : 'Entrar'}
+          <Button
+            type="submit"
+            prominent
+            disabled={!email || !password}
+            loading={loading}
+          >
+            Entrar
           </Button>
 
           <button
             type="button"
             onClick={() => setMode('link')}
-            className="text-sm text-accent hover:text-accent-hover"
+            className="ui-link text-center text-[15px]"
           >
             Prefiro receber um link por e-mail
           </button>
@@ -168,14 +157,14 @@ export default function LoginPage() {
         <form onSubmit={handleSendLink} className="flex flex-col gap-5">
           {emailField}
 
-          <Button type="submit" disabled={loading || !email}>
-            {loading ? 'Enviando...' : 'Enviar link de acesso'}
+          <Button type="submit" prominent disabled={!email} loading={loading}>
+            Enviar link de acesso
           </Button>
 
           <button
             type="button"
             onClick={() => setMode('password')}
-            className="text-sm text-accent hover:text-accent-hover"
+            className="ui-link text-center text-[15px]"
           >
             Entrar com e-mail e senha
           </button>
@@ -186,15 +175,13 @@ export default function LoginPage() {
 
       {mode === 'link' && sent && (
         <div className="flex flex-col gap-5">
-          <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-surface p-6 text-center">
-            <MailCheck className="text-accent" size={32} />
-            <p className="font-semibold text-foreground">
-              Verifique seu e-mail
-            </p>
-            <p className="text-sm text-foreground-muted">
+          <div className="ui-group flex flex-col items-center gap-3 p-6 text-center">
+            <MailCheck style={{ color: 'var(--ui-tint)' }} size={32} />
+            <p className="ui-headline">Verifique seu e-mail</p>
+            <p className="ui-footnote">
               Enviamos um link de acesso para{' '}
-              <span className="text-foreground">{email}</span>. Abra o link
-              neste mesmo dispositivo.
+              <span style={{ color: 'var(--ui-label)' }}>{email}</span>. Abra o
+              link neste mesmo dispositivo.
             </p>
           </div>
 
@@ -202,33 +189,34 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowCodeForm(true)}
-              className="text-sm text-accent hover:text-accent-hover"
+              className="ui-link text-center text-[15px]"
             >
               Recebi um código de 6 dígitos
             </button>
           )}
 
           {showCodeForm && (
-            <form onSubmit={handleVerifyCode} className="flex flex-col gap-3">
-              <label
-                htmlFor="code"
-                className="block text-sm text-foreground-muted"
-              >
-                Código do e-mail
-              </label>
-              <Input
+            <form onSubmit={handleVerifyCode} className="flex flex-col gap-4">
+              <Field
                 id="code"
+                label="Código do e-mail"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 placeholder="000000"
                 maxLength={6}
+                className="text-center tracking-[0.3em]"
                 value={code}
                 onChange={(e) =>
                   setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
                 }
               />
-              <Button type="submit" disabled={loading || code.length < 6}>
-                {loading ? 'Verificando...' : 'Confirmar código'}
+              <Button
+                type="submit"
+                prominent
+                disabled={code.length < 6}
+                loading={loading}
+              >
+                Confirmar código
               </Button>
             </form>
           )}
@@ -240,7 +228,7 @@ export default function LoginPage() {
               setShowCodeForm(false)
               setCode('')
             }}
-            className="text-sm text-foreground-subtle hover:text-foreground-muted"
+            className="ui-footnote text-center"
           >
             Usar outro e-mail
           </button>

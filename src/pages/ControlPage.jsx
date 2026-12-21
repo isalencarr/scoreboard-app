@@ -1,27 +1,36 @@
-import { ExternalLink, QrCode } from 'lucide-react'
+import { QrCode } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
-import ClockAdjust from '../components/control/ClockAdjust'
+import { useParams, useSearchParams } from 'react-router-dom'
 import ClockControls from '../components/control/ClockControls'
 import ControlClock from '../components/control/ControlClock'
+import ControlMoreSheet from '../components/control/ControlMoreSheet'
 import ControlQRModal from '../components/control/ControlQRModal'
 import FinishGameModal from '../components/control/FinishGameModal'
 import FoulControls from '../components/control/FoulControls'
 import PeriodControls from '../components/control/PeriodControls'
 import ScoreButtons from '../components/control/ScoreButtons'
-import TeamColorControls from '../components/control/TeamColorControls'
 import UndoButton from '../components/control/UndoButton'
 import { useToast } from '../hooks/useToast'
 import { useGame } from '../hooks/useGame'
-import { periodLabel as formatPeriodLabel } from '../lib/gameRules'
 import { reportError } from '../lib/errors'
 import { fetchGameControlToken, finishGame } from '../data/gameActions'
+import '../styles/ui.css'
 
+/**
+ * Tela de controle do placar.
+ *
+ * Desenhada para celular em pé, segurado com uma mão à beira da quadra: a
+ * pontuação ocupa a altura livre, desfazer e o cronômetro ficam na barra de
+ * baixo, ao alcance do polegar, e o que acontece poucas vezes por jogo foi
+ * para a folha "Mais". A linguagem visual vem da HIG da Apple e vive em
+ * `src/styles/ui.css`, no escopo `.ui-root`.
+ */
 export default function ControlPage() {
   const { id } = useParams()
   const [searchParams] = useSearchParams()
   const [showFinishModal, setShowFinishModal] = useState(false)
   const [showQRModal, setShowQRModal] = useState(false)
+  const [showMoreSheet, setShowMoreSheet] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const [ownerToken, setOwnerToken] = useState(null)
   const { addToast } = useToast()
@@ -75,7 +84,7 @@ export default function ControlPage() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background text-foreground">
+      <div className="flex h-dvh items-center justify-center bg-background text-foreground-muted">
         Carregando...
       </div>
     )
@@ -83,114 +92,137 @@ export default function ControlPage() {
 
   if (error || !game) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background text-danger">
+      <div className="flex h-dvh items-center justify-center bg-background text-danger">
         Jogo não encontrado.
       </div>
     )
   }
 
-  const periodLabel = formatPeriodLabel(game)
-
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      {/* Header resumo discreto para o operador */}
-      <header className="flex items-center justify-between border-b border-border bg-surface px-4 py-3">
-        <div className="flex items-center gap-4 text-foreground">
-          <span className="font-semibold">{game.home_team_name}</span>
-          <span className="text-xl font-bold">
-            {game.home_score} x {game.away_score}
-          </span>
-          <span className="font-semibold">{game.away_team_name}</span>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="text-sm text-foreground-muted">
-            {periodLabel} ·{' '}
-            <ControlClock
-              seconds={game.clock_seconds}
-              running={game.clock_running}
-              updatedAt={game.clock_updated_at}
-            />
+    <div className="ui-root flex h-dvh flex-col bg-background text-foreground">
+      <header className="ui-bar ui-bar--top sticky top-0 z-10">
+        <div className="mx-auto flex w-full max-w-lg items-center gap-2 px-4 py-2">
+          <h1 className="ui-title">Controle</h1>
+          <div className="ml-auto flex items-center gap-1">
+            <button
+              onClick={() => setShowQRModal(true)}
+              className="ui-btn ui-btn--plain ui-btn--icon"
+              aria-label="QR code para controle no celular"
+            >
+              <QrCode size={20} />
+            </button>
+            <button
+              onClick={() => setShowMoreSheet(true)}
+              className="ui-btn ui-btn--plain"
+              style={{ fontWeight: 600, paddingRight: 0 }}
+            >
+              Mais
+            </button>
           </div>
-          <Link
-            to={`/scoreboard/${game.id}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-ghost gap-1 text-xs"
-          >
-            Placar público
-            <ExternalLink size={14} />
-          </Link>
-          <button
-            onClick={() => setShowQRModal(true)}
-            className="btn-ghost gap-1 text-xs"
-            aria-label="QR code para controle no celular"
-          >
-            QR Code
-            <QrCode size={14} />
-          </button>
         </div>
       </header>
 
-      {/* Painel de controle em landscape */}
-      <main className="flex flex-1 flex-col gap-4 p-4 md:flex-row">
-        <section className="flex flex-1 flex-col gap-4 rounded-lg border border-border bg-surface p-4">
-          <h2 className="text-center text-lg font-bold text-foreground">
-            {game.home_team_name}
-          </h2>
-          <ScoreButtons gameId={game.id} team="home" controlToken={token} />
-          <FoulControls
-            gameId={game.id}
-            team="home"
-            controlToken={token}
-            currentFouls={game.home_fouls}
-            game={game}
-          />
-          <TeamColorControls
-            gameId={game.id}
-            team="home"
-            controlToken={token}
-            game={game}
-          />
-        </section>
+      <main className="mx-auto flex w-full min-h-0 max-w-lg flex-1 flex-col gap-3 overflow-y-auto px-4 py-3">
+        {!token && !isOwner && (
+          <p className="ui-badge w-full justify-center" role="status">
+            Modo visualização — token não encontrado
+          </p>
+        )}
+        {realtimeStatus !== 'SUBSCRIBED' && (
+          <p className="ui-badge ui-badge--muted w-full justify-center" role="status">
+            {realtimeStatus === 'CHANNEL_ERROR'
+              ? 'Erro de conexão em tempo real'
+              : 'Conectando...'}
+          </p>
+        )}
 
-        <section className="flex flex-col justify-center gap-4">
-          <ClockControls gameId={game.id} controlToken={token} game={game} />
-          <ClockAdjust
-            key={game.clock_seconds}
-            gameId={game.id}
-            controlToken={token}
-            game={game}
-          />
-          <PeriodControls gameId={game.id} controlToken={token} game={game} />
-          <UndoButton gameId={game.id} controlToken={token} />
-          <button
-            onClick={() => setShowFinishModal(true)}
-            className="btn-secondary text-danger border-danger hover:bg-danger/10"
-          >
-            Finalizar jogo
-          </button>
-        </section>
+        {/* Período e tempo: leitura do estado mais o passo de período. */}
+        <div className="ui-group">
+          <div className="ui-row">
+            <PeriodControls
+              gameId={game.id}
+              controlToken={token}
+              game={game}
+            />
+            <span className="ui-title ml-auto text-[32px] leading-none">
+              <ControlClock
+                seconds={game.clock_seconds}
+                running={game.clock_running}
+                updatedAt={game.clock_updated_at}
+              />
+            </span>
+          </div>
+        </div>
 
-        <section className="flex flex-1 flex-col gap-4 rounded-lg border border-border bg-surface p-4">
-          <h2 className="text-center text-lg font-bold text-foreground">
-            {game.away_team_name}
-          </h2>
-          <ScoreButtons gameId={game.id} team="away" controlToken={token} />
-          <FoulControls
-            gameId={game.id}
-            team="away"
-            controlToken={token}
-            currentFouls={game.away_fouls}
-            game={game}
-          />
-          <TeamColorControls
-            gameId={game.id}
-            team="away"
-            controlToken={token}
-            game={game}
-          />
-        </section>
+        <div className="grid min-h-0 flex-1 grid-cols-2 gap-3">
+          {['home', 'away'].map((team) => {
+            const name =
+              team === 'home' ? game.home_team_name : game.away_team_name
+            const score = team === 'home' ? game.home_score : game.away_score
+            const fouls = team === 'home' ? game.home_fouls : game.away_fouls
+            const color =
+              team === 'home' ? game.home_team_color : game.away_team_color
+
+            return (
+              <section key={team} className="ui-group flex flex-col p-2.5">
+                <div className="mb-2 flex items-center gap-2">
+                  {/* Barra, e não um ponto: com a tinta azul, um ponto azul ao
+                      lado do nome se confunde com os controles. */}
+                  <span
+                    className="h-9 w-1 shrink-0 rounded-full"
+                    style={{ background: color }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="ui-footnote truncate">{name}</p>
+                    <p className="ui-score">{score}</p>
+                  </div>
+                </div>
+
+                <ScoreButtons
+                  gameId={game.id}
+                  team={team}
+                  controlToken={token}
+                  teamName={name}
+                />
+
+                <FoulControls
+                  gameId={game.id}
+                  team={team}
+                  controlToken={token}
+                  currentFouls={fouls}
+                  game={game}
+                  teamName={name}
+                />
+              </section>
+            )
+          })}
+        </div>
       </main>
+
+      <footer className="ui-bar ui-bar--bottom">
+        <div
+          className="mx-auto flex w-full max-w-lg items-center gap-3 px-4 py-2"
+          style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}
+        >
+          <UndoButton gameId={game.id} controlToken={token} />
+          <ClockControls
+            gameId={game.id}
+            controlToken={token}
+            game={game}
+          />
+        </div>
+      </footer>
+
+      <ControlMoreSheet
+        isOpen={showMoreSheet}
+        onClose={() => setShowMoreSheet(false)}
+        game={game}
+        controlToken={token}
+        onFinish={() => {
+          setShowMoreSheet(false)
+          setShowFinishModal(true)
+        }}
+      />
 
       <FinishGameModal
         isOpen={showFinishModal}
@@ -204,20 +236,6 @@ export default function ControlPage() {
         onClose={() => setShowQRModal(false)}
         url={controlUrl}
       />
-
-      {!token && !isOwner && (
-        <div className="absolute right-4 top-14 rounded bg-danger/20 px-3 py-1 text-sm text-danger">
-          Modo visualização — token não encontrado
-        </div>
-      )}
-
-      {realtimeStatus !== 'SUBSCRIBED' && (
-        <div className="absolute left-4 top-14 rounded bg-yellow-500/20 px-3 py-1 text-sm text-yellow-500">
-          {realtimeStatus === 'CHANNEL_ERROR'
-            ? 'Erro de conexão em tempo real'
-            : 'Conectando...'}
-        </div>
-      )}
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { QRCodeSVG } from 'qrcode.react'
-import Modal from '../ui/Modal'
+import Sheet from '../ui/Sheet'
 
 /**
  * @param {{
@@ -10,23 +10,29 @@ import Modal from '../ui/Modal'
  */
 export default function ControlQRModal({ isOpen, onClose, url }) {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Controlar pelo celular">
-      <div className="flex flex-col items-center gap-6">
-        <p className="text-center text-sm text-foreground-muted">
+    <Sheet
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Controlar pelo celular"
+      closeLabel="Fechar"
+    >
+      <div className="flex flex-col items-center gap-5 pb-2">
+        <p className="ui-footnote text-center">
           Leia o QR code com a câmera do celular para abrir a tela de controle.
         </p>
-        <div className="rounded-lg bg-white p-4">
+        <div className="rounded-xl bg-white p-4">
           <QRCodeSVG value={url} size={200} />
         </div>
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="break-all text-center text-sm text-accent hover:underline"
+          className="break-all text-center text-sm"
+          style={{ color: 'var(--ui-tint)' }}
         >
           {url}
         </a>
       </div>
-    </Modal>
+    </Sheet>
   )
 }

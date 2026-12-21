@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Button from '../components/ui/Button'
 import { useAuth } from '../hooks/useAuth'
+import '../styles/ui.css'
 
 const DEFAULT_REDIRECT = '/admin'
 const TIMEOUT_MS = 15000
@@ -51,20 +52,18 @@ export default function AuthCallbackPage() {
 
   if (error) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-5 p-6 text-center">
-        <h1 className="text-2xl font-bold text-foreground">
-          Não foi possível entrar
-        </h1>
-        <p className="text-sm text-foreground-muted">{error}</p>
+      <div className="ui-root mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-5 bg-background p-6 text-center text-foreground">
+        <h1 className="ui-title">Não foi possível entrar</h1>
+        <p className="ui-footnote">{error}</p>
         <Link to={`/login?next=${encodeURIComponent(next)}`}>
-          <Button>Tentar novamente</Button>
+          <Button prominent>Tentar novamente</Button>
         </Link>
       </div>
     )
   }
 
   return (
-    <div className="flex h-screen items-center justify-center bg-background text-foreground-muted">
+    <div className="ui-root flex h-dvh items-center justify-center bg-background ui-secondary">
       {initializing ? 'Carregando...' : 'Entrando...'}
     </div>
   )
