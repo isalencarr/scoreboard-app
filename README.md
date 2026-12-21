@@ -103,7 +103,7 @@ vivo" ficava sempre vazio.
 
 | Tabela                | Leitura                  | Escrita                               |
 | --------------------- | ------------------------ | ------------------------------------- |
-| `games`               | pública                  | dono (RLS) ou control_token (funções)  |
+| `games`               | dono; público por função | dono (RLS) ou control_token (funções)  |
 | `game_events`         | só o dono                | só pelas funções de ação               |
 | `game_control_tokens` | só o dono                | trigger na criação e rotação pelo dono |
 
@@ -122,9 +122,9 @@ deixar `games` legível por `anon`, e leitura aberta por linha é leitura aberta
 para listar tudo. Com o fanout fora da tabela, o SELECT pode sair sem levar o
 ao vivo junto.
 
-A leitura de `games` ainda é pública neste momento: fechá-la é a migração
-`close_public_game_read`, que só pode ser aplicada depois que esta versão do
-app estiver em produção, porque banco e app dividem o mesmo projeto Supabase.
+A tabela em si só é lida pelo dono, para "Meus jogos" e o histórico. Quem tem
+a chave anônima não lista mais nada: sem o id de um jogo não há como chegar a
+ele, e com o id se chega a ele só.
 
 A publicação do Realtime para o log de eventos é criada por migração, não
 pelo painel: quem recriar o banco a partir de `supabase/migrations/` não fica
