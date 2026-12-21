@@ -1,6 +1,6 @@
 import { useToast } from '../../hooks/useToast'
 import { describeActionError, scorePoints } from '../../data/gameActions'
-import ControlButton from './ControlButton'
+import Button from '../ui/Button'
 import { reportError } from '../../lib/errors'
 
 /**
@@ -45,23 +45,23 @@ export default function ScoreButtons({ gameId, team, controlToken, teamName }) {
     <>
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-2">
         {[1, 2, 3].map((points) => (
-          <ControlButton
+          <Button
             key={points}
             variant={points === 2 ? 'filled' : 'tinted'}
-            className={`ctl-score-btn ${points === 2 ? 'ctl-score-btn--key' : ''}`}
+            className={`ui-score-btn ${points === 2 ? 'ui-score-btn--key' : ''}`}
             style={{ flex: points === 2 ? '1.35 1 0' : '1 1 0' }}
             onClick={() => changeScore(points)}
             disabled={!controlToken}
             aria-label={`Somar ${points} para ${teamName}`}
           >
             +{points}
-          </ControlButton>
+          </Button>
         ))}
       </div>
 
       <div className="mt-1 flex">
         {[1, 2, 3].map((points) => (
-          <ControlButton
+          <Button
             key={points}
             variant="plain"
             className="flex-1"
@@ -71,7 +71,7 @@ export default function ScoreButtons({ gameId, team, controlToken, teamName }) {
             aria-label={`Tirar ${points} de ${teamName}`}
           >
             −{points}
-          </ControlButton>
+          </Button>
         ))}
       </div>
     </>

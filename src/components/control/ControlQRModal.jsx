@@ -1,5 +1,5 @@
 import { QRCodeSVG } from 'qrcode.react'
-import ControlSheet from './ControlSheet'
+import Sheet from '../ui/Sheet'
 
 /**
  * @param {{
@@ -10,14 +10,14 @@ import ControlSheet from './ControlSheet'
  */
 export default function ControlQRModal({ isOpen, onClose, url }) {
   return (
-    <ControlSheet
+    <Sheet
       isOpen={isOpen}
       onClose={onClose}
       title="Controlar pelo celular"
       closeLabel="Fechar"
     >
       <div className="flex flex-col items-center gap-5 pb-2">
-        <p className="ctl-footnote text-center">
+        <p className="ui-footnote text-center">
           Leia o QR code com a câmera do celular para abrir a tela de controle.
         </p>
         <div className="rounded-xl bg-white p-4">
@@ -28,11 +28,11 @@ export default function ControlQRModal({ isOpen, onClose, url }) {
           target="_blank"
           rel="noopener noreferrer"
           className="break-all text-center text-sm"
-          style={{ color: 'var(--ctl-tint)' }}
+          style={{ color: 'var(--ui-tint)' }}
         >
           {url}
         </a>
       </div>
-    </ControlSheet>
+    </Sheet>
   )
 }

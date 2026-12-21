@@ -18,7 +18,7 @@ export default function UserMenu() {
   if (!user) {
     return (
       <Link to="/login">
-        <Button variant="secondary">Entrar</Button>
+        <Button variant="plain">Entrar</Button>
       </Link>
     )
   }
@@ -35,22 +35,18 @@ export default function UserMenu() {
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <span
-        className="max-w-40 truncate text-sm text-foreground-muted"
-        title={user.email}
-      >
+    <div className="flex items-center gap-2">
+      <span className="ui-footnote max-w-40 truncate" title={user.email}>
         {user.email}
       </span>
       <Button
-        variant="ghost"
+        variant="plain"
+        icon
         onClick={handleSignOut}
-        disabled={busy}
-        className="gap-1"
+        loading={busy}
         aria-label="Sair da conta"
       >
-        <LogOut size={16} />
-        Sair
+        <LogOut size={18} />
       </Button>
     </div>
   )

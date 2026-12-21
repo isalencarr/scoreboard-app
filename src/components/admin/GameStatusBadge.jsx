@@ -1,16 +1,9 @@
+import '../../styles/ui.css'
+
 const styles = {
-  upcoming: {
-    label: 'Agendado',
-    className: 'border-border-strong bg-surface-hover text-foreground-muted',
-  },
-  live: {
-    label: 'Ao vivo',
-    className: 'border-accent/40 bg-accent/15 text-accent',
-  },
-  finished: {
-    label: 'Finalizado',
-    className: 'border-border bg-surface-muted text-foreground-subtle',
-  },
+  upcoming: { label: 'Agendado', className: 'ui-badge--neutral' },
+  live: { label: 'Ao vivo', className: 'ui-badge--live' },
+  finished: { label: 'Finalizado', className: 'ui-badge--neutral' },
 }
 
 /**
@@ -20,9 +13,7 @@ export default function GameStatusBadge({ status }) {
   const style = styles[status] ?? styles.upcoming
 
   return (
-    <span
-      className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${style.className}`}
-    >
+    <span className={`ui-badge shrink-0 ${style.className}`}>
       {style.label}
     </span>
   )

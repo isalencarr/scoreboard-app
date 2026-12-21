@@ -43,10 +43,10 @@ export default function PeriodControls({ gameId, controlToken, game }) {
 
   return (
     <div className="flex items-center gap-3">
-      <span className="ctl-headline w-14 text-center tabular-nums">
+      <span className="ui-headline w-14 text-center tabular-nums">
         {periodLabel(game)}
       </span>
-      <div className="ctl-stepper">
+      <div className="ui-stepper">
         <button
           onClick={() => move('previous')}
           disabled={disabled || game.period <= 1}

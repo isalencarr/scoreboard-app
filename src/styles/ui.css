@@ -1,0 +1,535 @@
+/*
+ * Linguagem visual do app, derivada da Human Interface Guidelines da Apple:
+ * superfícies agrupadas, controle segmentado, barra translúcida e toque que
+ * encolhe e volta com mola.
+ *
+ * Os tokens são globais, mas as classes só valem onde forem usadas, e a
+ * tipografia do conjunto depende de `.ui-root`. É assim porque o placar
+ * público está fora deste redesenho: ele tem desenho próprio ainda por fazer
+ * e continua lendo os tokens do `@theme` em `index.css`.
+ *
+ * Referência: designsystems.one/design-systems/apple-hig
+ */
+
+:root {
+  /* Azul de sistema em vez do acento roxo do app: no escuro do ginásio o
+     azul separa melhor a ação do vermelho de falta e de finalizar, e é a cor
+     que o operador já lê como "botão" em qualquer app de celular. */
+  --ui-tint: #0a84ff;
+  --ui-on-tint: #ffffff;
+
+  --ui-label: var(--color-foreground);
+  --ui-label-secondary: var(--color-foreground-muted);
+  --ui-label-tertiary: var(--color-foreground-subtle);
+
+  --ui-bg: var(--color-background);
+  --ui-surface: var(--color-surface-hover);
+  --ui-surface-raised: #212125;
+  --ui-fill: rgba(120, 120, 128, 0.32);
+  --ui-fill-strong: rgba(120, 120, 128, 0.44);
+  --ui-separator: var(--color-border);
+  --ui-danger: var(--color-danger);
+  --ui-green: #30d158;
+
+  /* Cantos: pequenos nos controles, maiores nas superfícies */
+  --ui-radius-control: 8px;
+  --ui-radius-card: 12px;
+  --ui-radius-button: 14px;
+  --ui-radius-sheet: 20px;
+  --ui-radius-capsule: 9999px;
+
+  --ui-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+
+  /* Movimento: mola, não curva de tempo */
+  --ui-dur: 300ms;
+  --ui-spring: linear(
+    0, 0.317, 0.79, 1.04, 1.098, 1.072, 1.027, 1.003, 0.996, 0.999, 1
+  );
+}
+
+/* Aplicado na raiz de cada tela que fala esta linguagem. O placar não usa. */
+.ui-root {
+  letter-spacing: -0.2px;
+}
+
+/* ---------- Tipografia ---------- */
+
+.ui-title {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+.ui-score {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  font-variant-numeric: tabular-nums;
+}
+.ui-headline {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+}
+.ui-body {
+  font-size: 17px;
+  line-height: 22px;
+  letter-spacing: -0.4px;
+}
+.ui-footnote {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.1px;
+  color: var(--ui-label-secondary);
+}
+
+/* ---------- Botões ---------- */
+
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 44px; /* alvo de toque de 44pt */
+  padding: 11px 18px;
+  border: none;
+  border-radius: var(--ui-radius-control);
+  background: transparent;
+  color: var(--ui-tint);
+  font: inherit;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* O retorno de toque é o controle inteiro encolhendo e esmaecendo, e
+     voltando com mola: é isso que dá a sensação de app nativo. */
+  transition:
+    transform var(--ui-dur) var(--ui-spring),
+    opacity 150ms ease-in-out;
+}
+.ui-btn:active:not(:disabled) {
+  transform: scale(0.95);
+  opacity: 0.55;
+  transition: transform 90ms ease-in-out;
+}
+.ui-btn:focus-visible {
+  outline: 3px solid var(--ui-tint);
+  outline-offset: 2px;
+}
+.ui-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.3;
+}
+
+.ui-btn--filled {
+  background: var(--ui-tint);
+  color: var(--ui-on-tint);
+}
+.ui-btn--tinted {
+  background: color-mix(in srgb, var(--ui-tint) 32%, transparent);
+  color: var(--ui-label);
+}
+.ui-btn--gray {
+  background: var(--ui-fill);
+  color: var(--ui-label);
+}
+.ui-btn--plain {
+  background: transparent;
+  font-weight: 400;
+}
+.ui-btn--destructive {
+  background: transparent;
+  color: var(--ui-danger);
+}
+.ui-btn--prominent {
+  min-height: 50px;
+  border-radius: var(--ui-radius-button);
+}
+.ui-btn--icon {
+  min-width: 44px;
+  padding: 11px;
+  border-radius: var(--ui-radius-capsule);
+}
+
+/* Botão de pontuar: alto, para o toque mirar de longe e sem olhar.
+   O teto existe para a tela larga: sem ele, num monitor os botões esticam
+   até virarem painéis, e o alvo já era grande o bastante muito antes disso. */
+.ui-score-btn {
+  width: 100%;
+  min-height: 64px;
+  max-height: 132px;
+  border-radius: var(--ui-radius-button);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+.ui-score-btn--key {
+  min-height: 80px;
+  max-height: 168px;
+  font-size: 34px;
+}
+
+/* ---------- Controle segmentado ---------- */
+
+.ui-segmented {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--ui-fill);
+  gap: 2px;
+  /* Rola em vez de cortar: com quatro filtros e contagem, o conjunto não
+     cabe na largura de um celular pequeno. */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ui-segmented::-webkit-scrollbar {
+  display: none;
+}
+.ui-segmented button {
+  flex: 1 0 auto;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ui-label);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--ui-dur) var(--ui-spring),
+    box-shadow var(--ui-dur) ease-in-out;
+}
+/* Para conjuntos de quatro ou mais, que não cabem na largura do celular. */
+.ui-segmented--compact button {
+  padding: 7px 8px;
+  font-size: 14px;
+}
+.ui-segmented button[aria-selected='true'] {
+  background: var(--ui-surface-raised);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  font-weight: 600;
+}
+.ui-segmented button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ---------- Superfícies agrupadas ---------- */
+
+.ui-group {
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-card);
+  overflow: hidden;
+}
+.ui-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 11px 16px;
+}
+.ui-row + .ui-row {
+  border-top: 0.5px solid var(--ui-separator);
+}
+
+/* ---------- Barra translúcida ---------- */
+
+.ui-bar {
+  background: color-mix(in srgb, var(--ui-bg) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+.ui-bar--top {
+  border-bottom: 0.5px solid var(--ui-separator);
+}
+.ui-bar--bottom {
+  border-top: 0.5px solid var(--ui-separator);
+}
+
+/* ---------- Stepper ---------- */
+
+.ui-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-fill);
+  overflow: hidden;
+}
+.ui-stepper button {
+  flex: 1;
+  min-width: 48px;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--ui-label);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 150ms ease-in-out;
+}
+.ui-stepper button:active:not(:disabled) {
+  background: var(--ui-fill-strong);
+}
+.ui-stepper button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.ui-stepper button + button {
+  border-left: 0.5px solid var(--ui-separator);
+}
+
+/* ---------- Campo de texto ---------- */
+
+.ui-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 14px;
+  border: none;
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-fill);
+  color: var(--ui-label);
+  font: inherit;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+  outline: none;
+  transition: box-shadow var(--ui-dur) ease-in-out;
+}
+.ui-input::placeholder {
+  color: var(--ui-label-secondary);
+}
+.ui-input:focus {
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--ui-tint) 30%, transparent);
+}
+.ui-input:disabled {
+  opacity: 0.4;
+}
+
+/* ---------- Folha ---------- */
+
+.ui-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  animation: ui-fade-in var(--ui-dur) ease-in-out;
+}
+.ui-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 0 16px calc(28px + env(safe-area-inset-bottom));
+  border-radius: var(--ui-radius-sheet) var(--ui-radius-sheet) 0 0;
+  background: var(--ui-bg);
+  border-top: 0.5px solid var(--ui-separator);
+  animation: ui-sheet-up var(--ui-dur) var(--ui-spring);
+}
+@media (min-width: 640px) {
+  .ui-sheet {
+    left: 50%;
+    right: auto;
+    width: 520px;
+    transform: translateX(-50%);
+    animation: none;
+  }
+}
+/* A alça que diz que a folha pode ser arrastada para fechar */
+.ui-sheet__grabber {
+  display: block;
+  width: 36px;
+  height: 5px;
+  margin: 8px auto 12px;
+  border-radius: 3px;
+  background: var(--ui-label-tertiary);
+}
+
+@keyframes ui-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Indicadores ---------- */
+
+.ui-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: ui-spin 800ms linear infinite;
+}
+
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--ui-radius-capsule);
+  background: color-mix(in srgb, var(--ui-danger) 18%, transparent);
+  color: var(--ui-danger);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+.ui-badge--muted {
+  background: var(--ui-fill);
+  color: var(--ui-label-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn,
+  .ui-segmented button {
+    transition-duration: 1ms;
+  }
+  .ui-sheet,
+  .ui-scrim {
+    animation-duration: 1ms;
+  }
+}
+
+/* ---------- Tipografia de página ---------- */
+
+.ui-large-title {
+  font-size: 34px;
+  line-height: 41px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+/* ---------- Barra de navegação ---------- */
+
+.ui-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--ui-bg) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--ui-separator);
+}
+.ui-nav__inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+}
+
+/* ---------- Linha de lista tocável ---------- */
+
+/* O realce é no toque, não no hover: a lista é lida no celular, onde hover
+   não existe, e um realce permanente faria a linha parecer selecionada. */
+.ui-row--link {
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  transition: background 120ms ease-in-out;
+}
+.ui-row--link:hover {
+  background: color-mix(in srgb, var(--ui-fill) 50%, transparent);
+}
+.ui-row--link:active {
+  background: var(--ui-fill);
+}
+.ui-row--stack {
+  align-items: stretch;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* ---------- Campo com rótulo ---------- */
+
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ui-field > label {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.1px;
+  color: var(--ui-label-secondary);
+  padding-left: 2px;
+}
+
+/* ---------- Link de texto ---------- */
+
+.ui-link {
+  color: var(--ui-tint);
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+}
+.ui-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Selos de estado ---------- */
+
+.ui-badge--live {
+  background: color-mix(in srgb, var(--ui-green) 18%, transparent);
+  color: var(--ui-green);
+}
+.ui-badge--neutral {
+  background: var(--ui-fill);
+  color: var(--ui-label-secondary);
+}
+
+/* ---------- Estado vazio ---------- */
+
+.ui-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 24px;
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-surface);
+  text-align: center;
+}
+
+/* ---------- Cores de texto ---------- */
+
+.ui-secondary {
+  color: var(--ui-label-secondary);
+}
+.ui-tertiary {
+  color: var(--ui-label-tertiary);
+}
+.ui-danger-text {
+  color: var(--ui-danger);
+}

@@ -1,7 +1,7 @@
 import { ExternalLink } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ClockAdjust from './ClockAdjust'
-import ControlSheet from './ControlSheet'
+import Sheet from '../ui/Sheet'
 import TeamColorControls from './TeamColorControls'
 
 /**
@@ -27,9 +27,9 @@ export default function ControlMoreSheet({
   onFinish,
 }) {
   return (
-    <ControlSheet isOpen={isOpen} onClose={onClose} title="Mais">
-      <p className="ctl-footnote mb-2 ml-1">Cronômetro</p>
-      <div className="ctl-group mb-5 p-3">
+    <Sheet isOpen={isOpen} onClose={onClose} title="Mais">
+      <p className="ui-footnote mb-2 ml-1">Cronômetro</p>
+      <div className="ui-group mb-5 p-3">
         <ClockAdjust
           key={game.clock_seconds}
           gameId={game.id}
@@ -37,14 +37,14 @@ export default function ControlMoreSheet({
           game={game}
         />
         {game.clock_running && (
-          <p className="ctl-footnote mt-2">
+          <p className="ui-footnote mt-2">
             Pause o cronômetro para ajustar o tempo.
           </p>
         )}
       </div>
 
-      <p className="ctl-footnote mb-2 ml-1">Times</p>
-      <div className="ctl-group mb-5 flex flex-col gap-5 p-4">
+      <p className="ui-footnote mb-2 ml-1">Times</p>
+      <div className="ui-group mb-5 flex flex-col gap-5 p-4">
         {['home', 'away'].map((team) => (
           <TeamColorControls
             key={team}
@@ -56,14 +56,14 @@ export default function ControlMoreSheet({
         ))}
       </div>
 
-      <p className="ctl-footnote mb-2 ml-1">Jogo</p>
-      <div className="ctl-group mb-5">
+      <p className="ui-footnote mb-2 ml-1">Jogo</p>
+      <div className="ui-group mb-5">
         <Link
           to={`/scoreboard/${game.id}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="ctl-row ctl-body"
-          style={{ color: 'var(--ctl-tint)' }}
+          className="ui-row ui-body"
+          style={{ color: 'var(--ui-tint)' }}
         >
           Abrir placar público
           <ExternalLink size={17} />
@@ -71,12 +71,12 @@ export default function ControlMoreSheet({
         <button
           onClick={onFinish}
           disabled={!controlToken}
-          className="ctl-btn ctl-btn--destructive w-full"
+          className="ui-btn ui-btn--destructive w-full"
           style={{ minHeight: 50, borderRadius: 0 }}
         >
           Finalizar jogo
         </button>
       </div>
-    </ControlSheet>
+    </Sheet>
   )
 }

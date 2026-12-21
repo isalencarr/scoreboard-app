@@ -47,11 +47,11 @@ export default function FoulControls({
       {/* Altura fixa no cabeçalho: sem ela, o selo de bônus em um dos times
           empurra a linha e desalinha as duas colunas. */}
       <div className="mb-1 flex min-h-6 items-center gap-2">
-        <span className="ctl-footnote">Faltas</span>
-        {inBonus && <span className="ctl-badge">BÔNUS</span>}
+        <span className="ui-footnote">Faltas</span>
+        {inBonus && <span className="ui-badge">BÔNUS</span>}
       </div>
       <div className="flex items-center gap-2">
-        <div className="ctl-stepper flex-1">
+        <div className="ui-stepper flex-1">
           <button
             onClick={() => changeFouls(-1)}
             disabled={!controlToken || currentFouls <= 0}
@@ -71,10 +71,10 @@ export default function FoulControls({
             coluna: a mesma frase repetida dos dois lados só ocupava altura. */}
         <span
           className="text-[22px] font-semibold tabular-nums"
-          style={inBonus ? { color: 'var(--ctl-danger)' } : undefined}
+          style={inBonus ? { color: 'var(--ui-danger)' } : undefined}
         >
           {currentFouls}
-          <span className="ctl-footnote">/{limit}</span>
+          <span className="ui-footnote">/{limit}</span>
         </span>
       </div>
     </div>

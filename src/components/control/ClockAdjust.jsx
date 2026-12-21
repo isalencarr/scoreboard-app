@@ -3,7 +3,7 @@ import { useToast } from '../../hooks/useToast'
 import { describeActionError, setClock } from '../../data/gameActions'
 import { formatClock, parseClock } from '../../lib/clock'
 import { reportError } from '../../lib/errors'
-import ControlButton from './ControlButton'
+import Button from '../ui/Button'
 
 /**
  * @param {{
@@ -42,7 +42,7 @@ export default function ClockAdjust({ gameId, controlToken, game }) {
   return (
     <form onSubmit={handleSubmit} className="flex items-center gap-2">
       <input
-        className="ctl-input flex-1 text-center tabular-nums"
+        className="ui-input flex-1 text-center tabular-nums"
         value={value}
         onChange={(e) => setValue(e.target.value)}
         disabled={disabled}
@@ -50,14 +50,14 @@ export default function ClockAdjust({ gameId, controlToken, game }) {
         inputMode="numeric"
         aria-label="Ajustar tempo do cronômetro"
       />
-      <ControlButton
+      <Button
         type="submit"
         variant="tinted"
         disabled={disabled}
         loading={busy}
       >
         Definir
-      </ControlButton>
+      </Button>
     </form>
   )
 }

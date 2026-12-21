@@ -1,5 +1,6 @@
 import { Component } from 'react'
 import { reportError } from '../lib/errors'
+import './../styles/ui.css'
 
 /**
  * Último anteparo da árvore React: sem ele um erro de render apaga a tela
@@ -25,15 +26,15 @@ export default class ErrorBoundary extends Component {
     if (!this.state.hasError) return this.props.children
 
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-6 text-center text-foreground">
-        <h1 className="text-2xl font-semibold">Algo quebrou nesta tela</h1>
-        <p className="max-w-sm text-foreground-muted">
+      <div className="ui-root flex min-h-dvh flex-col items-center justify-center gap-4 bg-background p-6 text-center text-foreground">
+        <h1 className="ui-title">Algo quebrou nesta tela</h1>
+        <p className="ui-body max-w-sm ui-secondary">
           O placar continua salvo. Recarregue a página para voltar ao jogo.
         </p>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="btn-primary"
+          className="ui-btn ui-btn--filled ui-btn--prominent"
         >
           Recarregar
         </button>

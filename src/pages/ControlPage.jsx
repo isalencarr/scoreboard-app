@@ -14,7 +14,7 @@ import { useToast } from '../hooks/useToast'
 import { useGame } from '../hooks/useGame'
 import { reportError } from '../lib/errors'
 import { fetchGameControlToken, finishGame } from '../data/gameActions'
-import '../styles/controls.css'
+import '../styles/ui.css'
 
 /**
  * Tela de controle do placar.
@@ -23,7 +23,7 @@ import '../styles/controls.css'
  * pontuação ocupa a altura livre, desfazer e o cronômetro ficam na barra de
  * baixo, ao alcance do polegar, e o que acontece poucas vezes por jogo foi
  * para a folha "Mais". A linguagem visual vem da HIG da Apple e vive em
- * `src/styles/controls.css`, no escopo `.controls-ui`.
+ * `src/styles/ui.css`, no escopo `.ui-root`.
  */
 export default function ControlPage() {
   const { id } = useParams()
@@ -99,21 +99,21 @@ export default function ControlPage() {
   }
 
   return (
-    <div className="controls-ui flex h-dvh flex-col bg-background text-foreground">
-      <header className="ctl-bar ctl-bar--top sticky top-0 z-10">
+    <div className="ui-root flex h-dvh flex-col bg-background text-foreground">
+      <header className="ui-bar ui-bar--top sticky top-0 z-10">
         <div className="mx-auto flex w-full max-w-lg items-center gap-2 px-4 py-2">
-          <h1 className="ctl-title">Controle</h1>
+          <h1 className="ui-title">Controle</h1>
           <div className="ml-auto flex items-center gap-1">
             <button
               onClick={() => setShowQRModal(true)}
-              className="ctl-btn ctl-btn--plain ctl-btn--icon"
+              className="ui-btn ui-btn--plain ui-btn--icon"
               aria-label="QR code para controle no celular"
             >
               <QrCode size={20} />
             </button>
             <button
               onClick={() => setShowMoreSheet(true)}
-              className="ctl-btn ctl-btn--plain"
+              className="ui-btn ui-btn--plain"
               style={{ fontWeight: 600, paddingRight: 0 }}
             >
               Mais
@@ -124,12 +124,12 @@ export default function ControlPage() {
 
       <main className="mx-auto flex w-full min-h-0 max-w-lg flex-1 flex-col gap-3 overflow-y-auto px-4 py-3">
         {!token && !isOwner && (
-          <p className="ctl-badge w-full justify-center" role="status">
+          <p className="ui-badge w-full justify-center" role="status">
             Modo visualização — token não encontrado
           </p>
         )}
         {realtimeStatus !== 'SUBSCRIBED' && (
-          <p className="ctl-badge ctl-badge--muted w-full justify-center" role="status">
+          <p className="ui-badge ui-badge--muted w-full justify-center" role="status">
             {realtimeStatus === 'CHANNEL_ERROR'
               ? 'Erro de conexão em tempo real'
               : 'Conectando...'}
@@ -137,14 +137,14 @@ export default function ControlPage() {
         )}
 
         {/* Período e tempo: leitura do estado mais o passo de período. */}
-        <div className="ctl-group">
-          <div className="ctl-row">
+        <div className="ui-group">
+          <div className="ui-row">
             <PeriodControls
               gameId={game.id}
               controlToken={token}
               game={game}
             />
-            <span className="ctl-title ml-auto text-[32px] leading-none">
+            <span className="ui-title ml-auto text-[32px] leading-none">
               <ControlClock
                 seconds={game.clock_seconds}
                 running={game.clock_running}
@@ -164,7 +164,7 @@ export default function ControlPage() {
               team === 'home' ? game.home_team_color : game.away_team_color
 
             return (
-              <section key={team} className="ctl-group flex flex-col p-2.5">
+              <section key={team} className="ui-group flex flex-col p-2.5">
                 <div className="mb-2 flex items-center gap-2">
                   {/* Barra, e não um ponto: com a tinta azul, um ponto azul ao
                       lado do nome se confunde com os controles. */}
@@ -173,8 +173,8 @@ export default function ControlPage() {
                     style={{ background: color }}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="ctl-footnote truncate">{name}</p>
-                    <p className="ctl-score">{score}</p>
+                    <p className="ui-footnote truncate">{name}</p>
+                    <p className="ui-score">{score}</p>
                   </div>
                 </div>
 
@@ -199,7 +199,7 @@ export default function ControlPage() {
         </div>
       </main>
 
-      <footer className="ctl-bar ctl-bar--bottom">
+      <footer className="ui-bar ui-bar--bottom">
         <div
           className="mx-auto flex w-full max-w-lg items-center gap-3 px-4 py-2"
           style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}

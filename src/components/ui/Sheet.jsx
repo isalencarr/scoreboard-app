@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import '../../styles/controls.css'
+import '../../styles/ui.css'
 
 /**
  * Folha que sobe do pé da tela, no lugar do diálogo centralizado.
@@ -7,9 +7,9 @@ import '../../styles/controls.css'
  * É o padrão que o operador já conhece do celular: a alça diz que dá para
  * arrastar, e o alcance do polegar fica no conteúdo, não num botão no topo.
  *
- * Carrega o próprio estilo e o próprio escopo (`.controls-ui`) em vez de
- * herdá-los da tela: a folha do QR também é aberta pela área administrativa,
- * que não fala esta linguagem, e sem isso lá ela sai sem estilo nenhum.
+ * Carrega o próprio `.ui-root` em vez de herdá-lo da tela: a folha é aberta
+ * de lugares diferentes, e depender do que está acima dela na árvore já fez a
+ * folha do QR sair sem estilo uma vez.
  *
  * @param {{
  *   isOpen: boolean
@@ -19,7 +19,7 @@ import '../../styles/controls.css'
  *   children: React.ReactNode
  * }} props
  */
-export default function ControlSheet({
+export default function Sheet({
   isOpen,
   onClose,
   title,
@@ -39,16 +39,16 @@ export default function ControlSheet({
   if (!isOpen) return null
 
   return (
-    <div className="controls-ui fixed inset-0 z-50">
-      <div className="ctl-scrim" onClick={onClose} role="presentation" />
-      <div className="ctl-sheet" role="dialog" aria-modal="true" aria-label={title}>
-        <span className="ctl-sheet__grabber" />
+    <div className="ui-root fixed inset-0 z-50">
+      <div className="ui-scrim" onClick={onClose} role="presentation" />
+      <div className="ui-sheet" role="dialog" aria-modal="true" aria-label={title}>
+        <span className="ui-sheet__grabber" />
         {title && (
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="ctl-title">{title}</h2>
+            <h2 className="ui-title">{title}</h2>
             <button
               onClick={onClose}
-              className="ctl-btn ctl-btn--plain"
+              className="ui-btn ui-btn--plain"
               style={{ fontWeight: 600, paddingRight: 0 }}
             >
               {closeLabel}

@@ -2,7 +2,7 @@ import { Pause, Play, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
 import { controlClock, describeActionError } from '../../data/gameActions'
-import ControlButton from './ControlButton'
+import Button from '../ui/Button'
 import { reportError } from '../../lib/errors'
 
 /**
@@ -45,7 +45,7 @@ export default function ClockControls({ gameId, controlToken, game }) {
 
   return (
     <>
-      <ControlButton
+      <Button
         variant={running ? 'tinted' : 'filled'}
         prominent
         className="flex-1"
@@ -62,9 +62,9 @@ export default function ClockControls({ gameId, controlToken, game }) {
       >
         {running ? <Pause size={19} /> : <Play size={19} />}
         {running ? 'Pausar' : 'Iniciar'}
-      </ControlButton>
+      </Button>
 
-      <ControlButton
+      <Button
         variant="plain"
         icon
         disabled={disabled}
@@ -72,7 +72,7 @@ export default function ClockControls({ gameId, controlToken, game }) {
         aria-label="Zerar cronômetro"
       >
         <RotateCcw size={20} />
-      </ControlButton>
+      </Button>
     </>
   )
 }

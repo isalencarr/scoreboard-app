@@ -2,7 +2,7 @@ import { Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
 import { describeActionError, undoLastAction } from '../../data/gameActions'
-import ControlButton from './ControlButton'
+import Button from '../ui/Button'
 import { reportError } from '../../lib/errors'
 
 /**
@@ -37,7 +37,7 @@ export default function UndoButton({ gameId, controlToken }) {
   }
 
   return (
-    <ControlButton
+    <Button
       variant="plain"
       icon
       onClick={handleUndo}
@@ -46,6 +46,6 @@ export default function UndoButton({ gameId, controlToken }) {
       aria-label="Desfazer última ação"
     >
       <Undo2 size={20} />
-    </ControlButton>
+    </Button>
   )
 }
