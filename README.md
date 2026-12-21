@@ -128,9 +128,11 @@ cronômetro e status saíram da lista: o status em especial permitia marcar
 `finished` por fora, sem congelar o placar final e sem o evento de
 encerramento.
 
-Há um teto de 20 jogos por conta por hora, cobrado por trigger. Não é limite
-de requisição de verdade, que precisaria de outra camada; evita só que uma
-conta encha a tabela sem ninguém perceber.
+Há dois tetos, os dois cobrados por trigger: 20 jogos por conta por hora e 40
+ações por jogo a cada 10 segundos. O segundo é folgado para a mesa — são
+quatro ações por segundo, e nem dois operadores juntos chegam lá — e corta por
+ordens de grandeza o que um script faria com o token na mão. Nenhum dos dois é
+limite de requisição de verdade, que precisaria de outra camada.
 
 Jogos criados antes do multi-usuário ficam com `user_id` nulo — seguem
 controláveis por quem tem o token, mas não aparecem em "Meus jogos".
