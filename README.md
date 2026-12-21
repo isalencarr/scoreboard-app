@@ -165,8 +165,8 @@ recebendo `staging` na hora de publicar.
 | Evento | O que acontece |
 | --- | --- |
 | push em `staging` | O Netlify constrói e publica o deploy de staging |
-| tag `v*` na `main` | O GitHub Actions constrói e publica em produção |
-| push em `main` | Nada: a construção automática do contexto de produção está desligada |
+| tag `v*` na `main` | O GitHub Actions aciona o build hook, e o Netlify constrói a `main` e publica em produção |
+| push em `main` | Nada: a construção do contexto de produção é cancelada |
 
 Publicar uma versão:
 
@@ -176,52 +176,51 @@ git tag -a v1.2.0 -m "v1.2.0"
 git push origin main v1.2.0
 ```
 
-O workflow recusa tag que não aponte para um commit da `main`, para que não
-saia em produção código que não passou por staging.
+O workflow recusa tag que não seja a ponta da `main`. O build hook constrói a
+ponta da branch, não o commit da tag, então os dois precisam ser o mesmo
+commit para que vá ao ar o que foi marcado.
 
 ### O que precisa estar ligado fora do repositório
 
 Os nomes do painel do Netlify mudaram: "Site" virou "Project" e os ajustes de
-entrega contínua foram para dentro de **Developer settings**. Os caminhos
-abaixo são os atuais.
+entrega contínua foram para dentro de **Developer settings**. Tudo o que
+precisa ser ligado está na mesma página: **Project configuration > Developer
+settings > Continuous deployment**.
 
-**1. Branch deploys para `staging`.** Em **Project configuration > Developer
-settings > Continuous deployment > Branches and deploy contexts**, clique em
-**Configure** e, em **Branch deploys**, escolha **All** ou adicione `staging`
-na lista. Sem isso o Netlify não constrói a branch, e o push em `staging` não
-publica nada. O endereço fica em `staging--<nome-do-site>.netlify.app`.
+**1. Branch deploys para `staging`.** Em **Branches and deploy contexts**,
+clique em **Configure** e, em **Branch deploys**, escolha **All** ou adicione
+`staging` na lista. Sem isso o Netlify não constrói a branch, e o push em
+`staging` não publica nada. O endereço fica em
+`staging--<nome-do-site>.netlify.app`.
 
-**2. "Enforce deployment methods" desligado.** Fica na mesma página de
-**Continuous deployment**. Ligado, ele exige que todo deploy de produção venha
-de um push na branch de produção e bloqueia deploy por CLI, API ou MCP — ou
-seja, barraria exatamente o nosso workflow de tag. Vem desligado por padrão;
-só confira.
+**2. Um build hook para a produção.** Em **Build hooks**, clique em **Add
+build hook**, dê um nome (`deploy de produção`, por exemplo) e aponte para a
+branch `main`. O Netlify devolve uma URL — ela é o segredo, quem tiver a URL
+consegue disparar um build. Guarde-a no GitHub, em **Settings > Secrets and
+variables > Actions > New repository secret**, com o nome
+`NETLIFY_BUILD_HOOK_URL`. É o único segredo que o workflow precisa.
 
-**3. Os quatro segredos no GitHub**, em **Settings > Secrets and variables >
-Actions > New repository secret**:
-
-| Segredo | Onde pegar |
-| --- | --- |
-| `NETLIFY_AUTH_TOKEN` | Netlify > avatar > **Applications > Personal access tokens > New access token** |
-| `NETLIFY_SITE_ID` | **Project configuration > General > Project details > Project information**, campo **Project ID** (chamado de "Site ID" antes da renomeação) |
-| `VITE_SUPABASE_URL` | O mesmo valor que já está nas variáveis de ambiente do Netlify |
-| `VITE_SUPABASE_ANON_KEY` | Idem |
-
-Os dois últimos precisam existir nos dois lugares porque a construção de
-produção saiu do Netlify e foi para o GitHub Actions. O Netlify continua
-construindo `staging` com as variáveis dele.
+**3. "Enforce deployment methods" desligado.** Na mesma página. Ligado, ele
+exige que todo deploy de produção venha de push na branch de produção. Vem
+desligado por padrão; só confira.
 
 **4. A primeira publicação precisa do workflow na `main`.** O GitHub Actions lê
 o workflow do commit que a tag aponta. Enquanto `staging` não entrar na `main`,
 uma tag não dispara nada.
 
+Repare no que *não* está na lista: token pessoal do Netlify, Project ID e as
+variáveis do Supabase repetidas aqui. Quem constrói a produção é o próprio
+Netlify, com as variáveis que já estão no painel dele; o build do workflow é
+só um portão, e o pacote dele é descartado.
+
 ### Conferindo que funcionou
 
 - Push em `staging`: o deploy aparece em **Deploys**, com o rótulo do branch.
 - Push na `main`: deve aparecer um deploy **cancelado** ("Build canceled"),
-  que é o `ignore` do netlify.toml agindo.
-- Tag `v*`: o run aparece em **Actions > Deploy production**, e o deploy
-  resultante aparece no Netlify com a mensagem `v1.2.0 (<sha>)`.
+  que é o `ignore` do netlify.toml agindo. Se esse build rodar até o fim, o
+  `ignore` não pegou e a `main` está publicando sozinha.
+- Tag `v*`: o run aparece em **Actions > Deploy production**, e logo depois um
+  deploy de produção aparece no Netlify com o nome da tag como título.
 
 ## Scripts
 
