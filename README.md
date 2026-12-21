@@ -156,6 +156,42 @@ link do placar público e o log de eventos agrupado por dia.
 O operador do placar não precisa de conta — basta o link de controle, que o
 dono copia ou compartilha por QR code em `/admin/games/:id`.
 
+## Branches e deploy
+
+`staging` é a branch de integração: as branches de desenvolvimento nascem
+dela e voltam para ela. `main` guarda o que está em produção e avança
+recebendo `staging` na hora de publicar.
+
+| Evento | O que acontece |
+| --- | --- |
+| push em `staging` | O Netlify constrói e publica o deploy de staging |
+| tag `v*` na `main` | O GitHub Actions constrói e publica em produção |
+| push em `main` | Nada: a construção automática do contexto de produção está desligada |
+
+Publicar uma versão:
+
+```bash
+git switch main && git merge --ff-only staging
+git tag -a v1.2.0 -m "v1.2.0"
+git push origin main v1.2.0
+```
+
+O workflow recusa tag que não aponte para um commit da `main`, para que não
+saia em produção código que não passou por staging.
+
+### O que mora fora do repositório
+
+A construção de produção saiu do Netlify e foi para o GitHub Actions, então
+as variáveis que o Vite lê precisam existir nos dois lugares. Em
+**Settings > Secrets and variables > Actions**:
+
+- `NETLIFY_AUTH_TOKEN` — token pessoal do Netlify
+- `NETLIFY_SITE_ID` — o "API ID" do site
+- `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` — os mesmos valores do painel
+
+No painel do Netlify, em **Site configuration > Build & deploy > Branches and
+deploy contexts**, os branch deploys precisam estar ligados para `staging`.
+
 ## Scripts
 
 - `bun run dev` — servidor de desenvolvimento
