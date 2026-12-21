@@ -222,9 +222,30 @@ só um portão, e o pacote dele é descartado.
 - Tag `v*`: o run aparece em **Actions > Deploy production**, e logo depois um
   deploy de produção aparece no Netlify com o nome da tag como título.
 
+## Testes
+
+Os testes cobrem os módulos puros de `src/lib`: o cálculo do cronômetro, as
+regras de período e bônus, o contraste das cores de time e o texto do log de
+eventos. São as funções que aparecem na tela grande quando quebram.
+
+```bash
+bun run test        # roda uma vez
+bun run test:watch  # reexecuta a cada alteração
+```
+
+O que está no banco não é coberto aqui: as funções de ação da partida vivem em
+`supabase/migrations/` e são verificadas aplicando as migrações num Postgres
+descartável.
+
+O workflow `CI` roda lint, testes e build a cada push em `staging` e `main` e
+em todo pull request. O deploy de produção repete os três como portão antes de
+acionar o Netlify.
+
 ## Scripts
 
 - `bun run dev` — servidor de desenvolvimento
 - `bun run build` — build de produção
 - `bun run lint` — ESLint
+- `bun run test` — testes dos módulos puros
+- `bun run test:watch` — testes em modo contínuo
 - `bun run preview` — serve o build
