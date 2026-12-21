@@ -1,45 +1,38 @@
-import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
-import { addGameEvent, updateGame } from '../../hooks/useGameActions'
+import { describeActionError, scorePoints } from '../../hooks/useGameActions'
 import Button from '../ui/Button'
 
 /**
+ * Botões de pontuação.
+ *
+ * Não travam enquanto a chamada está no ar: a soma acontece no banco, dentro
+ * de uma transação que trava a linha, então toque repetido conta toda vez em
+ * vez de se perder. Travar o botão era justamente o que fazia o operador
+ * tocar de novo achando que não pegou.
+ *
  * @param {{
  *   gameId: string
  *   team: 'home' | 'away'
  *   controlToken: string | null
- *   currentScore: number
  * }} props
  */
-export default function ScoreButtons({
-  gameId,
-  team,
-  controlToken,
-  currentScore,
-}) {
-  const [busy, setBusy] = useState(false)
+export default function ScoreButtons({ gameId, team, controlToken }) {
   const { addToast } = useToast()
-  const scoreField = team === 'home' ? 'home_score' : 'away_score'
   const label = team === 'home' ? 'Casa' : 'Visitante'
-  const disabled = !controlToken || busy
 
   async function changeScore(points) {
-    if (!controlToken || busy) return
-    setBusy(true)
+    if (!controlToken) return
+
     try {
-      const newScore = Math.max(0, currentScore + points)
-      await updateGame(gameId, controlToken, { [scoreField]: newScore })
-      await addGameEvent(gameId, controlToken, {
-        type: 'score',
-        team,
-        value: points,
-        payload: { previous_score: currentScore, new_score: newScore },
-      })
+      await scorePoints(gameId, controlToken, team, points)
     } catch (err) {
       console.error('Erro ao atualizar placar:', err)
-      addToast('Erro ao atualizar placar. Verifique o token de controle.')
-    } finally {
-      setBusy(false)
+      addToast(
+        describeActionError(
+          err,
+          'Erro ao atualizar o placar. Verifique a conexão.'
+        )
+      )
     }
   }
 
@@ -51,7 +44,7 @@ export default function ScoreButtons({
           <Button
             key={points}
             onClick={() => changeScore(points)}
-            disabled={disabled}
+            disabled={!controlToken}
             className="min-h-14 text-lg"
           >
             +{points}
@@ -64,7 +57,7 @@ export default function ScoreButtons({
             key={points}
             variant="secondary"
             onClick={() => changeScore(-points)}
-            disabled={disabled}
+            disabled={!controlToken}
             className="min-h-14 text-lg"
           >
             -{points}

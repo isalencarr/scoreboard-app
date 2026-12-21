@@ -67,17 +67,6 @@ export function isTeamInBonus(game, team) {
   return fouls >= bonusFoulLimit(game)
 }
 
-/**
- * As faltas coletivas devem zerar nesta troca de período?
- *
- * Só ao avançar para um quarto da regulamentação. Entrar na prorrogação (ou
- * passar de um OT para outro) mantém a contagem, porque o OT estende o 4º
- * quarto. Voltar período também não zera: a contagem anterior não é
- * recuperável, então quem opera corrige à mão.
- *
- * @param {{ fromPeriod: number, toPeriod: number, totalPeriods: number }} params
- * @returns {boolean}
- */
-export function shouldResetFouls({ fromPeriod, toPeriod, totalPeriods }) {
-  return toPeriod > fromPeriod && toPeriod <= totalPeriods
-}
+// Quando as faltas coletivas zeram ao trocar de período é decidido pela
+// função `change_period` do banco, junto com a própria troca: uma segunda
+// cópia da regra aqui divergiria da primeira.
