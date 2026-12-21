@@ -1,8 +1,9 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
-import { changePeriod, describeActionError } from '../../hooks/useGameActions'
+import { changePeriod, describeActionError } from '../../data/gameActions'
 import { periodLabel } from '../../lib/gameRules'
+import { reportError } from '../../lib/errors'
 import Button from '../ui/Button'
 
 /**
@@ -30,7 +31,7 @@ export default function PeriodControls({ gameId, controlToken, game }) {
     try {
       await changePeriod(gameId, controlToken, direction)
     } catch (err) {
-      console.error('Erro ao mudar período:', err)
+      reportError(err, { action: 'change_period', gameId, direction })
       addToast(describeActionError(err, 'Erro ao mudar o período.'))
     } finally {
       setBusy(false)

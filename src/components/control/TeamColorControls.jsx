@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
-import { describeActionError, updateGame } from '../../hooks/useGameActions'
+import { describeActionError, updateGame } from '../../data/gameActions'
 import { normalizeHex } from '../../lib/contrast'
+import { reportError } from '../../lib/errors'
 import ColorPicker from '../ui/ColorPicker'
 
 /**
@@ -39,7 +40,7 @@ export default function TeamColorControls({
     try {
       await updateGame(gameId, controlToken, { [colorField]: normalized })
     } catch (err) {
-      console.error('Erro ao mudar cor do time:', err)
+      reportError(err, { action: 'update_game', gameId, field: colorField })
       addToast(describeActionError(err, 'Erro ao mudar a cor do time.'))
     } finally {
       setBusy(false)

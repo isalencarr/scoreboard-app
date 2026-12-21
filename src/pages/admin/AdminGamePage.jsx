@@ -12,7 +12,6 @@ import GameStatusBadge from '../../components/admin/GameStatusBadge'
 import ControlQRModal from '../../components/control/ControlQRModal'
 import Button from '../../components/ui/Button'
 import Modal from '../../components/ui/Modal'
-import { useAuth } from '../../hooks/useAuth'
 import { useGame } from '../../hooks/useGame'
 import { useGameClock } from '../../hooks/useGameClock'
 import { useGameEvents } from '../../hooks/useGameEvents'
@@ -20,9 +19,10 @@ import {
   describeActionError,
   fetchGameControlToken,
   rotateControlToken,
-} from '../../hooks/useGameActions'
+} from '../../data/gameActions'
 import { useToast } from '../../hooks/useToast'
 import { formatClock } from '../../lib/clock'
+import { reportError } from '../../lib/errors'
 import {
   describeGameEvent,
   formatEventTime,
@@ -32,9 +32,8 @@ import {
 
 export default function AdminGamePage() {
   const { id } = useParams()
-  const { user } = useAuth()
   const { addToast } = useToast()
-  const { game, loading, error } = useGame(id)
+  const { game, isOwner, loading, error } = useGame(id)
   const {
     events,
     loading: eventsLoading,
@@ -46,7 +45,6 @@ export default function AdminGamePage() {
   const [showRotateModal, setShowRotateModal] = useState(false)
   const [rotating, setRotating] = useState(false)
 
-  const isOwner = !!user && !!game && game.user_id === user.id
 
   useEffect(() => {
     if (!isOwner || !id) return
@@ -58,7 +56,7 @@ export default function AdminGamePage() {
         if (!isCancelled) setControlToken(token)
       })
       .catch((err) => {
-        console.error('Erro ao buscar token de controle:', err)
+        reportError(err, { action: 'fetch_control_token', gameId: id })
       })
 
     return () => {
@@ -88,7 +86,7 @@ export default function AdminGamePage() {
       setShowRotateModal(false)
       addToast('Novo link gerado. O anterior deixou de funcionar.', 'success')
     } catch (err) {
-      console.error('Erro ao girar o token de controle:', err)
+      reportError(err, { action: 'rotate_control_token', gameId: id })
       addToast(describeActionError(err, 'Não foi possível gerar um novo link.'))
     } finally {
       setRotating(false)

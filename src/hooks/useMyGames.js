@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from './useAuth'
-import { fetchMyFinishedGames, fetchMyGames } from './useGameActions'
+import { fetchMyFinishedGames, fetchMyGames } from '../data/gameActions'
 
 /**
  * Carrega os jogos do usuário logado. Sem sessão, devolve lista vazia sem

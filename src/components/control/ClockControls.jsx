@@ -1,8 +1,9 @@
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
-import { controlClock, describeActionError } from '../../hooks/useGameActions'
+import { controlClock, describeActionError } from '../../data/gameActions'
 import Button from '../ui/Button'
+import { reportError } from '../../lib/errors'
 
 /**
  * Iniciar, pausar e zerar o cronômetro.
@@ -29,7 +30,7 @@ export default function ClockControls({ gameId, controlToken, game }) {
     try {
       await controlClock(action, gameId, controlToken)
     } catch (err) {
-      console.error(`Erro no cronômetro (${action}):`, err)
+      reportError(err, { action: `${action}_clock`, gameId })
       addToast(describeActionError(err, fallback))
     } finally {
       setBusy(false)

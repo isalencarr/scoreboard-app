@@ -59,6 +59,8 @@ jobs:
 
       - run: bun run lint
 
+      - run: bun run test
+
       # Portão: não aciona o deploy se o projeto não constrói. As variáveis do
       # Supabase não entram aqui — este build é só verificação e o pacote é
       # descartado; quem constrói o que vai ao ar é o Netlify, com as

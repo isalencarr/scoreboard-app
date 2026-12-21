@@ -1,0 +1,33 @@
+# Portão das branches de desenvolvimento: roda o que o deploy de produção
+# também roda, só que a cada push, para o erro aparecer antes da tag.
+name: CI
+
+on:
+  push:
+    branches: [staging, main]
+  pull_request:
+
+# Um push novo cancela a verificação ainda em andamento da mesma branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, testes e build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run lint
+
+      - run: bun run test
+
+      # Sem as variáveis do Supabase: aqui só interessa saber se compila.
+      - run: bun run build

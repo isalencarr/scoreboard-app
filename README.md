@@ -107,15 +107,41 @@ vivo" ficava sempre vazio.
 | `game_events`         | só o dono                | só pelas funções de ação               |
 | `game_control_tokens` | só o dono                | trigger na criação e rotação pelo dono |
 
-`games.user_id` aponta para `auth.users`. A leitura de `games` é pública de
-propósito: o placar existe para ser transmitido, e o tempo real do Supabase
-confere a mesma política para entregar as mudanças ao público. Em compensação,
-quem tem a chave anônima consegue listar os jogos (nomes de time e horários) —
-é o preço de não ter servidor próprio.
+`games.user_id` aponta para `auth.users`.
+
+O placar público lê um jogo por `get_public_game(id)`, que devolve o estado sem
+`user_id` e com um `is_owner` calculado para quem perguntou. As mudanças chegam
+por broadcast: um gatilho em `games` publica o mesmo estado no tópico
+`game:<id>`, e a política de `realtime.messages` deixa `anon` escutar tópicos
+de jogo, sem poder publicar neles.
+
+Esse arranjo existe para poder fechar a leitura da tabela. `postgres_changes`,
+que era o tempo real daqui, só entrega a linha que o papel do assinante
+poderia ler por SELECT — como quem assiste não tem conta, isso obrigava a
+deixar `games` legível por `anon`, e leitura aberta por linha é leitura aberta
+para listar tudo. Com o fanout fora da tabela, o SELECT pode sair sem levar o
+ao vivo junto.
+
+A leitura de `games` ainda é pública neste momento: fechá-la é a migração
+`close_public_game_read`, que só pode ser aplicada depois que esta versão do
+app estiver em produção, porque banco e app dividem o mesmo projeto Supabase.
+
+A publicação do Realtime para o log de eventos é criada por migração, não
+pelo painel: quem recriar o banco a partir de `supabase/migrations/` não fica
+com um app mudo e sem causa aparente.
 
 O log de eventos saiu da leitura pública: ele só é lido na área do dono e o
 placar público não usa. As funções de ação gravam nele sem depender disso,
 porque rodam como `SECURITY DEFINER`.
+
+Escrever no log também virou exclusividade dessas funções. Antes o dono
+autenticado podia inserir evento direto na tabela, com tipo, valor e payload à
+escolha — dava para registrar um "jogo finalizado 99 x 0" que nunca aconteceu.
+E o formato do `payload` passou a ser conferido por tipo de evento, porque o
+desfazer lê `previous_score` e `previous_fouls` para reverter: uma pontuação
+gravada sem essas chaves não seria desfeita, e o operador descobriria no meio
+do jogo. A conferência vale só do que entra daqui para frente; os eventos
+antigos, gravados pelo cliente com outro formato, ficam como história.
 
 Quem opera o placar não precisa de conta — o segredo é o `control_token` na
 URL de controle, validado dentro de cada função. O token mora em
@@ -128,12 +154,26 @@ cronômetro e status saíram da lista: o status em especial permitia marcar
 `finished` por fora, sem congelar o placar final e sem o evento de
 encerramento.
 
-Há um teto de 20 jogos por conta por hora, cobrado por trigger. Não é limite
-de requisição de verdade, que precisaria de outra camada; evita só que uma
-conta encha a tabela sem ninguém perceber.
+Há dois tetos, os dois cobrados por trigger: 20 jogos por conta por hora e 40
+ações por jogo a cada 10 segundos. O segundo é folgado para a mesa — são
+quatro ações por segundo, e nem dois operadores juntos chegam lá — e corta por
+ordens de grandeza o que um script faria com o token na mão. Nenhum dos dois é
+limite de requisição de verdade, que precisaria de outra camada.
 
 Jogos criados antes do multi-usuário ficam com `user_id` nulo — seguem
 controláveis por quem tem o token, mas não aparecem em "Meus jogos".
+
+## Organização do código
+
+- `src/data/` — tudo que fala com o Supabase: o cliente e uma função por ação
+  da partida. São funções soltas, sem estado do React.
+- `src/lib/` — regras e formatação puras: cronômetro, período e bônus,
+  contraste de cor, texto do log. É o que os testes cobrem.
+- `src/hooks/` — só hooks de verdade, que guardam estado ou assinam algo.
+- `src/components/`, `src/pages/`, `src/contexts/` — a interface.
+
+As ações viviam em `hooks/useGameActions.js` sem serem hook, o que fazia
+parecer que dependiam de um componente para rodar.
 
 ## Rotas
 
@@ -222,9 +262,49 @@ só um portão, e o pacote dele é descartado.
 - Tag `v*`: o run aparece em **Actions > Deploy production**, e logo depois um
   deploy de produção aparece no Netlify com o nome da tag como título.
 
+## Relato de erro
+
+Todo erro de ação da partida e todo erro de render chegam a `reportError`
+([src/lib/errors.js](src/lib/errors.js)), que escreve no console com a
+ação que falhou e o contexto dela. Um erro de render também não apaga mais a
+tela: o anteparo em
+[src/components/ErrorBoundary.jsx](src/components/ErrorBoundary.jsx) mostra um
+aviso com botão de recarregar.
+
+Não há envio para serviço nenhum, por decisão: nenhuma opção gratuita
+compensava. Na prática isso quer dizer que você continua sabendo dos erros
+pelo relato de quem usa, e o console serve só quando alguém abre o
+inspetor. A tela em branco, essa sim, deixou de acontecer.
+
+Se um dia entrar um destino remoto, ele muda só esse arquivo — e precisa
+filtrar antes de enviar. O token de controle viaja em `?token=` na URL e quem
+o tiver opera a partida; serviços de erro gravam a URL em cada evento. O mesmo
+vale para `code`, `access_token` e `refresh_token`, do login.
+
+## Testes
+
+Os testes cobrem os módulos puros de `src/lib`: o cálculo do cronômetro, as
+regras de período e bônus, o contraste das cores de time e o texto do log de
+eventos. São as funções que aparecem na tela grande quando quebram.
+
+```bash
+bun run test        # roda uma vez
+bun run test:watch  # reexecuta a cada alteração
+```
+
+O que está no banco não é coberto aqui: as funções de ação da partida vivem em
+`supabase/migrations/` e são verificadas aplicando as migrações num Postgres
+descartável.
+
+O workflow `CI` roda lint, testes e build a cada push em `staging` e `main` e
+em todo pull request. O deploy de produção repete os três como portão antes de
+acionar o Netlify.
+
 ## Scripts
 
 - `bun run dev` — servidor de desenvolvimento
 - `bun run build` — build de produção
 - `bun run lint` — ESLint
+- `bun run test` — testes dos módulos puros
+- `bun run test:watch` — testes em modo contínuo
 - `bun run preview` — serve o build

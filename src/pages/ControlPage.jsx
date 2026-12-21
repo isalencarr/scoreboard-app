@@ -11,11 +11,11 @@ import PeriodControls from '../components/control/PeriodControls'
 import ScoreButtons from '../components/control/ScoreButtons'
 import TeamColorControls from '../components/control/TeamColorControls'
 import UndoButton from '../components/control/UndoButton'
-import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
 import { useGame } from '../hooks/useGame'
 import { periodLabel as formatPeriodLabel } from '../lib/gameRules'
-import { fetchGameControlToken, finishGame } from '../hooks/useGameActions'
+import { reportError } from '../lib/errors'
+import { fetchGameControlToken, finishGame } from '../data/gameActions'
 
 export default function ControlPage() {
   const { id } = useParams()
@@ -25,12 +25,10 @@ export default function ControlPage() {
   const [finishing, setFinishing] = useState(false)
   const [ownerToken, setOwnerToken] = useState(null)
   const { addToast } = useToast()
-  const { user } = useAuth()
 
-  const { game, loading, error, realtimeStatus } = useGame(id)
+  const { game, isOwner, loading, error, realtimeStatus } = useGame(id)
 
   const urlToken = searchParams.get('token')
-  const isOwner = !!user && !!game && game.user_id === user.id
 
   // O dono chega pela área administrativa sem token na URL: busca o dele.
   useEffect(() => {
@@ -43,7 +41,7 @@ export default function ControlPage() {
         if (!isCancelled) setOwnerToken(value)
       })
       .catch((err) => {
-        console.error('Erro ao buscar token de controle:', err)
+        reportError(err, { action: 'fetch_control_token', gameId: id })
       })
 
     return () => {
@@ -68,7 +66,7 @@ export default function ControlPage() {
       // O operador pode não ter conta, então o destino é o placar público.
       window.location.href = `/scoreboard/${id}`
     } catch (err) {
-      console.error('Erro ao finalizar jogo:', err)
+      reportError(err, { action: 'finish_game', gameId: id })
       addToast('Erro ao finalizar jogo. Verifique o token de controle.')
     } finally {
       setFinishing(false)
