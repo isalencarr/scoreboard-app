@@ -15,6 +15,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
 import { useGame } from '../hooks/useGame'
 import { periodLabel as formatPeriodLabel } from '../lib/gameRules'
+import { reportError } from '../lib/telemetry'
 import { fetchGameControlToken, finishGame } from '../hooks/useGameActions'
 
 export default function ControlPage() {
@@ -43,7 +44,7 @@ export default function ControlPage() {
         if (!isCancelled) setOwnerToken(value)
       })
       .catch((err) => {
-        console.error('Erro ao buscar token de controle:', err)
+        reportError(err, { action: 'fetch_control_token', gameId: id })
       })
 
     return () => {
@@ -68,7 +69,7 @@ export default function ControlPage() {
       // O operador pode não ter conta, então o destino é o placar público.
       window.location.href = `/scoreboard/${id}`
     } catch (err) {
-      console.error('Erro ao finalizar jogo:', err)
+      reportError(err, { action: 'finish_game', gameId: id })
       addToast('Erro ao finalizar jogo. Verifique o token de controle.')
     } finally {
       setFinishing(false)

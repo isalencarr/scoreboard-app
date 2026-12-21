@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
 import { changePeriod, describeActionError } from '../../hooks/useGameActions'
 import { periodLabel } from '../../lib/gameRules'
+import { reportError } from '../../lib/telemetry'
 import Button from '../ui/Button'
 
 /**
@@ -30,7 +31,7 @@ export default function PeriodControls({ gameId, controlToken, game }) {
     try {
       await changePeriod(gameId, controlToken, direction)
     } catch (err) {
-      console.error('Erro ao mudar período:', err)
+      reportError(err, { action: 'change_period', gameId, direction })
       addToast(describeActionError(err, 'Erro ao mudar o período.'))
     } finally {
       setBusy(false)

@@ -1,6 +1,7 @@
 import { useToast } from '../../hooks/useToast'
 import { describeActionError, scorePoints } from '../../hooks/useGameActions'
 import Button from '../ui/Button'
+import { reportError } from '../../lib/telemetry'
 
 /**
  * Botões de pontuação.
@@ -26,7 +27,7 @@ export default function ScoreButtons({ gameId, team, controlToken }) {
     try {
       await scorePoints(gameId, controlToken, team, points)
     } catch (err) {
-      console.error('Erro ao atualizar placar:', err)
+      reportError(err, { action: 'score_points', gameId, team, points })
       addToast(
         describeActionError(
           err,

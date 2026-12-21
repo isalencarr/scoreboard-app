@@ -222,11 +222,38 @@ só um portão, e o pacote dele é descartado.
 - Tag `v*`: o run aparece em **Actions > Deploy production**, e logo depois um
   deploy de produção aparece no Netlify com o nome da tag como título.
 
+## Relato de erro
+
+Todo erro de ação da partida e todo erro de render chegam a `reportError`
+([src/lib/telemetry.js](src/lib/telemetry.js)), que escreve no console e, se
+houver DSN, manda para o Sentry. Um erro de render também não apaga mais a
+tela: o anteparo em
+[src/components/ErrorBoundary.jsx](src/components/ErrorBoundary.jsx) mostra um
+aviso com botão de recarregar.
+
+Para ligar, defina `VITE_SENTRY_DSN` no `.env` local e nas variáveis de
+ambiente do Netlify (Project configuration > Environment variables). Sem o DSN
+o app nem baixa o SDK e os erros ficam só no console.
+
+Duas decisões que valem saber:
+
+O SDK pesa 145 kB comprimido, mais que o app inteiro, então ele fica num
+pacote à parte e só é baixado quando o primeiro erro aparece. Até lá quem
+vigia são dois ouvintes de evento do próprio módulo. Quem assiste a uma
+partida sem nenhum erro não paga esse download.
+
+O token de controle viaja em `?token=` na URL, e o Sentry registraria a URL
+em cada evento. Antes de sair, todo evento passa por um filtro que cobre
+`token`, `code`, `access_token` e `refresh_token`, na URL do evento, nas
+mensagens e nos breadcrumbs. A conta é identificada só pelo id, nunca pelo
+e-mail.
+
 ## Testes
 
 Os testes cobrem os módulos puros de `src/lib`: o cálculo do cronômetro, as
-regras de período e bônus, o contraste das cores de time e o texto do log de
-eventos. São as funções que aparecem na tela grande quando quebram.
+regras de período e bônus, o contraste das cores de time, o texto do log de
+eventos e o filtro de token do relato de erro. São as funções que aparecem na
+tela grande quando quebram.
 
 ```bash
 bun run test        # roda uma vez

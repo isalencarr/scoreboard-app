@@ -23,6 +23,7 @@ import {
 } from '../../hooks/useGameActions'
 import { useToast } from '../../hooks/useToast'
 import { formatClock } from '../../lib/clock'
+import { reportError } from '../../lib/telemetry'
 import {
   describeGameEvent,
   formatEventTime,
@@ -58,7 +59,7 @@ export default function AdminGamePage() {
         if (!isCancelled) setControlToken(token)
       })
       .catch((err) => {
-        console.error('Erro ao buscar token de controle:', err)
+        reportError(err, { action: 'fetch_control_token', gameId: id })
       })
 
     return () => {
@@ -88,7 +89,7 @@ export default function AdminGamePage() {
       setShowRotateModal(false)
       addToast('Novo link gerado. O anterior deixou de funcionar.', 'success')
     } catch (err) {
-      console.error('Erro ao girar o token de controle:', err)
+      reportError(err, { action: 'rotate_control_token', gameId: id })
       addToast(describeActionError(err, 'Não foi possível gerar um novo link.'))
     } finally {
       setRotating(false)
