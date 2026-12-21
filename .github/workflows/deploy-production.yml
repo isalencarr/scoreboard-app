@@ -1,18 +1,20 @@
 # Deploy de produção, disparado por tag.
 #
-# O Netlify constrói branches, não tags, e a produção deste site passou a sair
-# de tags. Então a construção acontece aqui e o Netlify recebe o diretório
-# pronto; netlify.toml desliga a construção automática do contexto de
-# produção para que um push na main não publique sozinho.
+# O Netlify não constrói tags, só branches. Então a tag não publica direto:
+# este workflow confere a tag, roda lint e build como portão, e aciona um
+# build hook do Netlify pedindo a construção da main.
 #
-# Segredos necessários no repositório (Settings > Secrets and variables >
+# Por que o build hook e não o deploy pela CLI: o hook dispensa token pessoal
+# (que expira), dispensa repetir aqui as variáveis do Supabase que já vivem no
+# painel, e a documentação do Netlify diz que o `ignore` do netlify.toml não
+# cancela build disparado por hook — que é exatamente o que precisamos, já que
+# esse mesmo `ignore` é o que impede um push na main de publicar sozinho.
+#
+# Segredo necessário no repositório (Settings > Secrets and variables >
 # Actions):
-#   NETLIFY_AUTH_TOKEN     token pessoal do Netlify (Applications >
-#                          Personal access tokens)
-#   NETLIFY_SITE_ID        o Project ID do site (Project configuration >
-#                          General > Project details > Project information)
-#   VITE_SUPABASE_URL      os mesmos valores que hoje vivem no painel do
-#   VITE_SUPABASE_ANON_KEY  Netlify; a construção saiu de lá e vem para cá
+#   NETLIFY_BUILD_HOOK_URL   a URL do build hook (Project configuration >
+#                            Developer settings > Continuous deployment >
+#                            Build hooks > Add build hook)
 
 name: Deploy production
 
@@ -31,18 +33,21 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      # fetch-depth: 0 para conseguir conferir de qual branch a tag saiu.
+      # fetch-depth: 0 para conseguir comparar a tag com a ponta da main.
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      # Tag fora da main significa publicar código que não passou por staging.
-      - name: Confere se a tag está na main
+      # O build hook constrói a ponta da branch, não o commit da tag. Se os
+      # dois não forem o mesmo, o que iria ao ar não seria o que foi marcado.
+      - name: Confere se a tag é a ponta da main
         run: |
           git fetch --no-tags origin main
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "A tag $GITHUB_REF_NAME não aponta para um commit da main." >&2
-            echo "Produção sai de tags cortadas da main." >&2
+          main_tip="$(git rev-parse origin/main)"
+          if [ "$GITHUB_SHA" != "$main_tip" ]; then
+            echo "A tag $GITHUB_REF_NAME aponta para $GITHUB_SHA," >&2
+            echo "mas a ponta da main é $main_tip." >&2
+            echo "O Netlify construiria a ponta da main, não a tag." >&2
             exit 1
           fi
 
@@ -54,28 +59,19 @@ jobs:
 
       - run: bun run lint
 
+      # Portão: não aciona o deploy se o projeto não constrói. As variáveis do
+      # Supabase não entram aqui — este build é só verificação e o pacote é
+      # descartado; quem constrói o que vai ao ar é o Netlify, com as
+      # variáveis dele.
       - run: bun run build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
-      # --no-build porque `netlify deploy` constrói por padrão: sem a flag ele
-      # rodaria o build de novo, agora pelo comando do netlify.toml, em cima
-      # do que o passo anterior já construiu.
-      #
-      # O site vai como flag: a documentação do CI confirma a leitura de
-      # NETLIFY_AUTH_TOKEN do ambiente, mas não a de NETLIFY_SITE_ID.
-      #
-      # netlify-cli@latest acompanha a versão corrente; dá para fixar uma
-      # versão aqui se o deploy começar a variar sozinho.
-      - name: Publica no Netlify
-        run: >
-          npx --yes netlify-cli@latest deploy
-          --prod
-          --no-build
-          --dir=dist
-          --site "$NETLIFY_SITE_ID"
-          --message "${{ github.ref_name }} (${{ github.sha }})"
+      # --url-query codifica o valor; --fail-with-body faz o passo quebrar se
+      # o Netlify responder erro, em vez de seguir como se tivesse publicado.
+      - name: Aciona o build de produção no Netlify
+        run: |
+          curl --fail-with-body -sS -X POST -d '{}' \
+            --url-query "trigger_branch=main" \
+            --url-query "trigger_title=$GITHUB_REF_NAME" \
+            --url "$NETLIFY_BUILD_HOOK_URL"
         env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          NETLIFY_BUILD_HOOK_URL: ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
