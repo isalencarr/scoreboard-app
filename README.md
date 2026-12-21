@@ -179,18 +179,49 @@ git push origin main v1.2.0
 O workflow recusa tag que não aponte para um commit da `main`, para que não
 saia em produção código que não passou por staging.
 
-### O que mora fora do repositório
+### O que precisa estar ligado fora do repositório
 
-A construção de produção saiu do Netlify e foi para o GitHub Actions, então
-as variáveis que o Vite lê precisam existir nos dois lugares. Em
-**Settings > Secrets and variables > Actions**:
+Os nomes do painel do Netlify mudaram: "Site" virou "Project" e os ajustes de
+entrega contínua foram para dentro de **Developer settings**. Os caminhos
+abaixo são os atuais.
 
-- `NETLIFY_AUTH_TOKEN` — token pessoal do Netlify
-- `NETLIFY_SITE_ID` — o "API ID" do site
-- `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` — os mesmos valores do painel
+**1. Branch deploys para `staging`.** Em **Project configuration > Developer
+settings > Continuous deployment > Branches and deploy contexts**, clique em
+**Configure** e, em **Branch deploys**, escolha **All** ou adicione `staging`
+na lista. Sem isso o Netlify não constrói a branch, e o push em `staging` não
+publica nada. O endereço fica em `staging--<nome-do-site>.netlify.app`.
 
-No painel do Netlify, em **Site configuration > Build & deploy > Branches and
-deploy contexts**, os branch deploys precisam estar ligados para `staging`.
+**2. "Enforce deployment methods" desligado.** Fica na mesma página de
+**Continuous deployment**. Ligado, ele exige que todo deploy de produção venha
+de um push na branch de produção e bloqueia deploy por CLI, API ou MCP — ou
+seja, barraria exatamente o nosso workflow de tag. Vem desligado por padrão;
+só confira.
+
+**3. Os quatro segredos no GitHub**, em **Settings > Secrets and variables >
+Actions > New repository secret**:
+
+| Segredo | Onde pegar |
+| --- | --- |
+| `NETLIFY_AUTH_TOKEN` | Netlify > avatar > **Applications > Personal access tokens > New access token** |
+| `NETLIFY_SITE_ID` | **Project configuration > General > Project details > Project information**, campo **Project ID** (chamado de "Site ID" antes da renomeação) |
+| `VITE_SUPABASE_URL` | O mesmo valor que já está nas variáveis de ambiente do Netlify |
+| `VITE_SUPABASE_ANON_KEY` | Idem |
+
+Os dois últimos precisam existir nos dois lugares porque a construção de
+produção saiu do Netlify e foi para o GitHub Actions. O Netlify continua
+construindo `staging` com as variáveis dele.
+
+**4. A primeira publicação precisa do workflow na `main`.** O GitHub Actions lê
+o workflow do commit que a tag aponta. Enquanto `staging` não entrar na `main`,
+uma tag não dispara nada.
+
+### Conferindo que funcionou
+
+- Push em `staging`: o deploy aparece em **Deploys**, com o rótulo do branch.
+- Push na `main`: deve aparecer um deploy **cancelado** ("Build canceled"),
+  que é o `ignore` do netlify.toml agindo.
+- Tag `v*`: o run aparece em **Actions > Deploy production**, e o deploy
+  resultante aparece no Netlify com a mensagem `v1.2.0 (<sha>)`.
 
 ## Scripts
 

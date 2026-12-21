@@ -1,23 +1,20 @@
 # Configuração de deploy do Netlify.
 #
-# staging sai por push: o Netlify constrói a branch sozinho (é preciso ligar
-# os branch deploys no painel, em Site configuration > Build & deploy >
-# Branches and deploy contexts).
+# staging sai por push: o Netlify constrói a branch sozinho, desde que os
+# branch deploys estejam ligados no painel (ver README, "Branches e deploy").
 #
-# Produção sai por tag. O Netlify não constrói tags, só branches, então quem
-# publica produção é o workflow deploy-production.yml: ele constrói no GitHub
-# Actions quando uma tag v* é criada e envia o resultado pronto. O `ignore`
-# do contexto de produção desliga a construção automática do branch de
-# produção, para que um push na main não publique nada sozinho.
+# Produção sai por tag. O Netlify não constrói tags — a própria equipe deles
+# diz que a plataforma não reage a notificação de tag do provedor de git —,
+# então quem publica produção é o workflow deploy-production.yml: ele constrói
+# no GitHub Actions quando uma tag v* é criada e envia o diretório pronto.
 
 [build]
   command = "npm run build"
   publish = "dist"
 
-# Sai 0 = o Netlify cancela a construção. As regras de rota do SPA continuam
-# em public/_redirects, que o build copia para dist/.
-[context.production]
-  ignore = "exit 0"
-
-[context.branch-deploy]
-  command = "npm run build"
+  # Sai 0 = o Netlify cancela a construção; qualquer outro código deixa seguir.
+  # Testar $CONTEXT aqui cancela só o contexto de produção, então um push na
+  # main não publica sozinho, enquanto branch deploys e deploy previews
+  # continuam construindo normalmente. As regras de rota do SPA seguem em
+  # public/_redirects, que o build copia para dist/.
+  ignore = '[ "$CONTEXT" = production ]'

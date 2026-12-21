@@ -7,8 +7,10 @@
 #
 # Segredos necessários no repositório (Settings > Secrets and variables >
 # Actions):
-#   NETLIFY_AUTH_TOKEN     token pessoal do Netlify (User settings > Applications)
-#   NETLIFY_SITE_ID        o "API ID" do site (Site configuration > General)
+#   NETLIFY_AUTH_TOKEN     token pessoal do Netlify (Applications >
+#                          Personal access tokens)
+#   NETLIFY_SITE_ID        o Project ID do site (Project configuration >
+#                          General > Project details > Project information)
 #   VITE_SUPABASE_URL      os mesmos valores que hoje vivem no painel do
 #   VITE_SUPABASE_ANON_KEY  Netlify; a construção saiu de lá e vem para cá
 
@@ -57,13 +59,22 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
+      # --no-build porque `netlify deploy` constrói por padrão: sem a flag ele
+      # rodaria o build de novo, agora pelo comando do netlify.toml, em cima
+      # do que o passo anterior já construiu.
+      #
+      # O site vai como flag: a documentação do CI confirma a leitura de
+      # NETLIFY_AUTH_TOKEN do ambiente, mas não a de NETLIFY_SITE_ID.
+      #
       # netlify-cli@latest acompanha a versão corrente; dá para fixar uma
-      # versão aqui se o build começar a variar sozinho.
+      # versão aqui se o deploy começar a variar sozinho.
       - name: Publica no Netlify
         run: >
           npx --yes netlify-cli@latest deploy
-          --dir=dist
           --prod
+          --no-build
+          --dir=dist
+          --site "$NETLIFY_SITE_ID"
           --message "${{ github.ref_name }} (${{ github.sha }})"
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
