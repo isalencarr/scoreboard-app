@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
-import { addGameEvent, updateGame } from '../../hooks/useGameActions'
+import { describeActionError, updateGame } from '../../hooks/useGameActions'
 import { normalizeHex } from '../../lib/contrast'
 import ColorPicker from '../ui/ColorPicker'
 
 /**
  * Troca a cor de um time durante o jogo. O placar público reage na hora,
- * pelo realtime.
+ * pelo realtime. O evento `team_edit` do log é gravado pela própria função
+ * do banco, na mesma transação da mudança.
  *
  * @param {{
  *   gameId: string
@@ -37,14 +38,9 @@ export default function TeamColorControls({
     setBusy(true)
     try {
       await updateGame(gameId, controlToken, { [colorField]: normalized })
-      await addGameEvent(gameId, controlToken, {
-        type: 'team_edit',
-        team,
-        payload: { field: colorField, from: currentColor, to: normalized },
-      })
     } catch (err) {
       console.error('Erro ao mudar cor do time:', err)
-      addToast('Erro ao mudar a cor. Verifique o token de controle.')
+      addToast(describeActionError(err, 'Erro ao mudar a cor do time.'))
     } finally {
       setBusy(false)
     }

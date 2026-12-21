@@ -7,7 +7,7 @@
  */
 
 /**
- * @typedef {('score'|'foul'|'period_change'|'clock_start'|'clock_stop'|'clock_reset'|'overtime_start'|'team_edit'|'game_finished')} GameEventType
+ * @typedef {('score'|'foul'|'period_change'|'clock_start'|'clock_stop'|'clock_reset'|'clock_set'|'overtime_start'|'team_edit'|'game_finished'|'undo')} GameEventType
  */
 
 /**
@@ -55,6 +55,7 @@
  * @property {number} [value]
  * @property {Record<string, any>} payload
  * @property {string} created_at
+ * @property {string | null} [undone_at] preenchido quando a ação foi desfeita
  */
 
 export {}

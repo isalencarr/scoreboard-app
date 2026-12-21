@@ -56,7 +56,7 @@ export function describeGameEvent(event, game) {
     }
     case 'overtime_start':
       return event.value
-        ? `Início da prorrogação (período ${event.value})`
+        ? `Início da prorrogação (período ${event.value}) — cronômetro do OT`
         : 'Início da prorrogação'
     case 'clock_start':
       return 'Cronômetro iniciado'
@@ -64,8 +64,43 @@ export function describeGameEvent(event, game) {
       return 'Cronômetro pausado'
     case 'clock_reset':
       return 'Cronômetro zerado'
-    case 'team_edit':
-      return 'Times editados'
+    case 'clock_set': {
+      const from = payload.previous_seconds
+      const to = payload.new_seconds
+      return from === undefined || to === undefined
+        ? 'Tempo ajustado'
+        : `Tempo ajustado de ${formatClock(from)} para ${formatClock(to)}`
+    }
+    case 'undo': {
+      const undone = payload.undone_type === 'foul' ? 'falta' : 'pontuação'
+      const delta = signed(event.value)
+      return team
+        ? `Desfeito: ${undone} de ${team} (${delta})`
+        : `Desfeito: ${undone} (${delta})`
+    }
+    case 'team_edit': {
+      // Eventos antigos traziam `{ field, from, to }`; os novos vêm com um
+      // objeto por campo alterado, gravado pela função do banco.
+      const names = {
+        home_team_name: 'nome da casa',
+        away_team_name: 'nome do visitante',
+        home_team_color: 'cor da casa',
+        away_team_color: 'cor do visitante',
+        bonus_foul_limit: 'limite de bônus',
+      }
+
+      if (payload.field) {
+        return `Ficha editada: ${names[payload.field] ?? payload.field}`
+      }
+
+      const changed = Object.keys(payload)
+        .filter((field) => field in names)
+        .map((field) => names[field])
+
+      return changed.length > 0
+        ? `Ficha editada: ${changed.join(', ')}`
+        : 'Ficha editada'
+    }
     case 'game_finished': {
       const home = payload.final_home_score
       const away = payload.final_away_score

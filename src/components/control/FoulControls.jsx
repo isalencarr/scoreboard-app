@@ -1,7 +1,6 @@
 import { Minus, Plus } from 'lucide-react'
-import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
-import { addGameEvent, updateGame } from '../../hooks/useGameActions'
+import { addFouls, describeActionError } from '../../hooks/useGameActions'
 import { bonusFoulLimit } from '../../lib/gameRules'
 import Button from '../ui/Button'
 
@@ -21,31 +20,24 @@ export default function FoulControls({
   currentFouls,
   game,
 }) {
-  const [busy, setBusy] = useState(false)
   const { addToast } = useToast()
-  const foulsField = team === 'home' ? 'home_fouls' : 'away_fouls'
   const label = team === 'home' ? 'Faltas Casa' : 'Faltas Visitante'
-  const disabled = !controlToken || busy
   const limit = bonusFoulLimit(game)
   const inBonus = currentFouls >= limit
 
   async function changeFouls(delta) {
-    if (!controlToken || busy) return
-    setBusy(true)
+    if (!controlToken) return
+
     try {
-      const newFouls = Math.max(0, currentFouls + delta)
-      await updateGame(gameId, controlToken, { [foulsField]: newFouls })
-      await addGameEvent(gameId, controlToken, {
-        type: 'foul',
-        team,
-        value: delta,
-        payload: { previous_fouls: currentFouls, new_fouls: newFouls },
-      })
+      await addFouls(gameId, controlToken, team, delta)
     } catch (err) {
       console.error('Erro ao atualizar faltas:', err)
-      addToast('Erro ao atualizar faltas. Verifique o token de controle.')
-    } finally {
-      setBusy(false)
+      addToast(
+        describeActionError(
+          err,
+          'Erro ao atualizar as faltas. Verifique a conexão.'
+        )
+      )
     }
   }
 
@@ -61,7 +53,7 @@ export default function FoulControls({
         <Button
           variant="ghost"
           onClick={() => changeFouls(-1)}
-          disabled={disabled}
+          disabled={!controlToken}
           className="min-h-12 min-w-12"
           aria-label="Remover falta"
         >
@@ -82,7 +74,7 @@ export default function FoulControls({
         <Button
           variant="ghost"
           onClick={() => changeFouls(1)}
-          disabled={disabled}
+          disabled={!controlToken}
           className="min-h-12 min-w-12"
           aria-label="Adicionar falta"
         >

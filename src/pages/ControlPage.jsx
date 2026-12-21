@@ -10,6 +10,7 @@ import FoulControls from '../components/control/FoulControls'
 import PeriodControls from '../components/control/PeriodControls'
 import ScoreButtons from '../components/control/ScoreButtons'
 import TeamColorControls from '../components/control/TeamColorControls'
+import UndoButton from '../components/control/UndoButton'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
 import { useGame } from '../hooks/useGame'
@@ -138,12 +139,7 @@ export default function ControlPage() {
           <h2 className="text-center text-lg font-bold text-foreground">
             {game.home_team_name}
           </h2>
-          <ScoreButtons
-            gameId={game.id}
-            team="home"
-            controlToken={token}
-            currentScore={game.home_score}
-          />
+          <ScoreButtons gameId={game.id} team="home" controlToken={token} />
           <FoulControls
             gameId={game.id}
             team="home"
@@ -168,6 +164,7 @@ export default function ControlPage() {
             game={game}
           />
           <PeriodControls gameId={game.id} controlToken={token} game={game} />
+          <UndoButton gameId={game.id} controlToken={token} />
           <button
             onClick={() => setShowFinishModal(true)}
             className="btn-secondary text-danger border-danger hover:bg-danger/10"
@@ -180,12 +177,7 @@ export default function ControlPage() {
           <h2 className="text-center text-lg font-bold text-foreground">
             {game.away_team_name}
           </h2>
-          <ScoreButtons
-            gameId={game.id}
-            team="away"
-            controlToken={token}
-            currentScore={game.away_score}
-          />
+          <ScoreButtons gameId={game.id} team="away" controlToken={token} />
           <FoulControls
             gameId={game.id}
             team="away"

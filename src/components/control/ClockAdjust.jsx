@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
-import { updateGame } from '../../hooks/useGameActions'
+import { describeActionError, setClock } from '../../hooks/useGameActions'
 import { formatClock, parseClock } from '../../lib/clock'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
@@ -30,13 +30,10 @@ export default function ClockAdjust({ gameId, controlToken, game }) {
 
     setBusy(true)
     try {
-      await updateGame(gameId, controlToken, {
-        clock_seconds: newSeconds,
-        clock_updated_at: new Date().toISOString(),
-      })
+      await setClock(gameId, controlToken, newSeconds)
     } catch (err) {
       console.error('Erro ao ajustar cronômetro:', err)
-      addToast('Erro ao ajustar cronômetro. Verifique o token de controle.')
+      addToast(describeActionError(err, 'Erro ao ajustar o cronômetro.'))
     } finally {
       setBusy(false)
     }
