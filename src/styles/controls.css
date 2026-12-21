@@ -11,9 +11,10 @@
  */
 
 .controls-ui {
-  /* A tinta é o acento do próprio app: a HIG manda cada app tingir os
-     controles com a cor da sua marca, não com o azul do sistema. */
-  --ctl-tint: var(--color-accent);
+  /* Azul de sistema em vez do acento roxo do app: no escuro do ginásio o
+     azul separa melhor a ação do vermelho de falta e de finalizar, e é a cor
+     que o operador já lê como "botão" em qualquer app de celular. */
+  --ctl-tint: #0a84ff;
   --ctl-on-tint: #ffffff;
 
   --ctl-label: var(--color-foreground);

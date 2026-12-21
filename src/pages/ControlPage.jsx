@@ -166,8 +166,10 @@ export default function ControlPage() {
             return (
               <section key={team} className="ctl-group flex flex-col p-2.5">
                 <div className="mb-2 flex items-center gap-2">
+                  {/* Barra, e não um ponto: com a tinta azul, um ponto azul ao
+                      lado do nome se confunde com os controles. */}
                   <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    className="h-9 w-1 shrink-0 rounded-full"
                     style={{ background: color }}
                   />
                   <div className="min-w-0 flex-1">
