@@ -15,7 +15,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
 import { useGame } from '../hooks/useGame'
 import { periodLabel as formatPeriodLabel } from '../lib/gameRules'
-import { reportError } from '../lib/telemetry'
+import { reportError } from '../lib/errors'
 import { fetchGameControlToken, finishGame } from '../hooks/useGameActions'
 
 export default function ControlPage() {

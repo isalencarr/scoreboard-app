@@ -1,5 +1,5 @@
 import { Component } from 'react'
-import { reportError } from '../lib/telemetry'
+import { reportError } from '../lib/errors'
 
 /**
  * Último anteparo da árvore React: sem ele um erro de render apaga a tela

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
 import { describeActionError, updateGame } from '../../hooks/useGameActions'
 import { normalizeHex } from '../../lib/contrast'
-import { reportError } from '../../lib/telemetry'
+import { reportError } from '../../lib/errors'
 import ColorPicker from '../ui/ColorPicker'
 
 /**

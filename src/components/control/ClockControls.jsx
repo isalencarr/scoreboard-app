@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
 import { controlClock, describeActionError } from '../../hooks/useGameActions'
 import Button from '../ui/Button'
-import { reportError } from '../../lib/telemetry'
+import { reportError } from '../../lib/errors'
 
 /**
  * Iniciar, pausar e zerar o cronômetro.

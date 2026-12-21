@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
 import { changePeriod, describeActionError } from '../../hooks/useGameActions'
 import { periodLabel } from '../../lib/gameRules'
-import { reportError } from '../../lib/telemetry'
+import { reportError } from '../../lib/errors'
 import Button from '../ui/Button'
 
 /**

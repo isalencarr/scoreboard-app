@@ -14,7 +14,6 @@
     "scan": "react-scan http://localhost:5173"
   },
   "dependencies": {
-    "@sentry/browser": "^11.29.0",
     "@supabase/supabase-js": "^2.115.0",
     "lucide-react": "^1.41.0",
     "qrcode.react": "^4.2.0",
