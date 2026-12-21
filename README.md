@@ -117,6 +117,15 @@ O log de eventos saiu da leitura pública: ele só é lido na área do dono e o
 placar público não usa. As funções de ação gravam nele sem depender disso,
 porque rodam como `SECURITY DEFINER`.
 
+Escrever no log também virou exclusividade dessas funções. Antes o dono
+autenticado podia inserir evento direto na tabela, com tipo, valor e payload à
+escolha — dava para registrar um "jogo finalizado 99 x 0" que nunca aconteceu.
+E o formato do `payload` passou a ser conferido por tipo de evento, porque o
+desfazer lê `previous_score` e `previous_fouls` para reverter: uma pontuação
+gravada sem essas chaves não seria desfeita, e o operador descobriria no meio
+do jogo. A conferência vale só do que entra daqui para frente; os eventos
+antigos, gravados pelo cliente com outro formato, ficam como história.
+
 Quem opera o placar não precisa de conta — o segredo é o `control_token` na
 URL de controle, validado dentro de cada função. O token mora em
 `game_control_tokens`, fora da tabela de leitura pública, e o dono pode girá-lo
