@@ -1,4 +1,6 @@
 
+import '../../styles/controls.css'
+
 /**
  * Confirmação de finalizar o jogo, no formato de action sheet.
  *
@@ -21,7 +23,7 @@ export default function FinishGameModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50">
+    <div className="controls-ui fixed inset-0 z-50">
       <div className="ctl-scrim" onClick={onClose} role="presentation" />
       <div
         className="absolute inset-x-3 bottom-3 mx-auto max-w-md"
