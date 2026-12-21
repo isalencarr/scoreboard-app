@@ -4,7 +4,7 @@ import { useToast } from '../hooks/useToast'
 import Button from '../components/ui/Button'
 import ColorPicker from '../components/ui/ColorPicker'
 import Input from '../components/ui/Input'
-import { createGame } from '../hooks/useGameActions'
+import { createGame } from '../data/gameActions'
 
 export default function CreateGamePage() {
   const navigate = useNavigate()

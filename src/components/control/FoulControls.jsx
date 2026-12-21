@@ -1,6 +1,6 @@
 import { Minus, Plus } from 'lucide-react'
 import { useToast } from '../../hooks/useToast'
-import { addFouls, describeActionError } from '../../hooks/useGameActions'
+import { addFouls, describeActionError } from '../../data/gameActions'
 import { bonusFoulLimit } from '../../lib/gameRules'
 import { reportError } from '../../lib/errors'
 import Button from '../ui/Button'

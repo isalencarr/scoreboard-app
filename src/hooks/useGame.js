@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase } from '../data/supabase'
 
 /**
  * Estado de um jogo, acompanhando as mudanças em tempo real.

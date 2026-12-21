@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
-import { describeActionError, updateGame } from '../../hooks/useGameActions'
+import { describeActionError, updateGame } from '../../data/gameActions'
 import { normalizeHex } from '../../lib/contrast'
 import { reportError } from '../../lib/errors'
 import ColorPicker from '../ui/ColorPicker'

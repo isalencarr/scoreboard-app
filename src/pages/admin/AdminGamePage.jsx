@@ -20,7 +20,7 @@ import {
   describeActionError,
   fetchGameControlToken,
   rotateControlToken,
-} from '../../hooks/useGameActions'
+} from '../../data/gameActions'
 import { useToast } from '../../hooks/useToast'
 import { formatClock } from '../../lib/clock'
 import { reportError } from '../../lib/errors'

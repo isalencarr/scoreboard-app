@@ -1,7 +1,7 @@
 import { Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
-import { describeActionError, undoLastAction } from '../../hooks/useGameActions'
+import { describeActionError, undoLastAction } from '../../data/gameActions'
 import Button from '../ui/Button'
 import { reportError } from '../../lib/errors'
 

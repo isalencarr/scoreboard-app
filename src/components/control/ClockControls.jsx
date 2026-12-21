@@ -1,7 +1,7 @@
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
-import { controlClock, describeActionError } from '../../hooks/useGameActions'
+import { controlClock, describeActionError } from '../../data/gameActions'
 import Button from '../ui/Button'
 import { reportError } from '../../lib/errors'
 

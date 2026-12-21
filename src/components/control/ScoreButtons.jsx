@@ -1,5 +1,5 @@
 import { useToast } from '../../hooks/useToast'
-import { describeActionError, scorePoints } from '../../hooks/useGameActions'
+import { describeActionError, scorePoints } from '../../data/gameActions'
 import Button from '../ui/Button'
 import { reportError } from '../../lib/errors'
 

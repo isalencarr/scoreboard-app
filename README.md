@@ -146,6 +146,18 @@ limite de requisição de verdade, que precisaria de outra camada.
 Jogos criados antes do multi-usuário ficam com `user_id` nulo — seguem
 controláveis por quem tem o token, mas não aparecem em "Meus jogos".
 
+## Organização do código
+
+- `src/data/` — tudo que fala com o Supabase: o cliente e uma função por ação
+  da partida. São funções soltas, sem estado do React.
+- `src/lib/` — regras e formatação puras: cronômetro, período e bônus,
+  contraste de cor, texto do log. É o que os testes cobrem.
+- `src/hooks/` — só hooks de verdade, que guardam estado ou assinam algo.
+- `src/components/`, `src/pages/`, `src/contexts/` — a interface.
+
+As ações viviam em `hooks/useGameActions.js` sem serem hook, o que fazia
+parecer que dependiam de um componente para rodar.
+
 ## Rotas
 
 | Rota                      | Acesso                 | Descrição                           |
