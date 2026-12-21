@@ -61,25 +61,76 @@ ainda está a uma falta de ser penalizado.
 Voltar um período pelo controle não restaura a contagem anterior de faltas
 — ela não é armazenada por período, então quem opera ajusta à mão.
 
+## Ações da partida
+
+Cada ação do placar é uma função do banco, não uma sequência de chamadas do
+navegador: ela confere a permissão, trava a linha do jogo, calcula o valor
+novo e grava o evento do log na mesma transação.
+
+| Função | O que faz |
+| --- | --- |
+| `score_points` | Soma pontos (de -3 a 3) e registra o evento |
+| `add_fouls` | Soma faltas coletivas |
+| `change_period` | Avança ou volta período, com a regra de bônus da FIBA |
+| `start_clock` / `stop_clock` / `reset_clock` | Cronômetro |
+| `set_clock` | Ajuste manual, só com o cronômetro parado |
+| `undo_last_action` | Desfaz a última pontuação ou falta |
+| `finish_game_with_token` | Congela o placar final |
+| `update_game_with_token` | Ficha: nomes, cores e limite de bônus |
+
+O cliente manda a variação (`+2`), nunca o resultado. Assim dois operadores ao
+mesmo tempo — ou um toque duplo durante atraso do tempo real — somam, em vez de
+um sobrescrever o outro.
+
+**Cronômetro.** A marcação de tempo é o `now()` do servidor. Antes vinha do
+`new Date()` do aparelho de quem operava, então celular com relógio atrasado
+deixava a mesa e a tela da transmissão com tempos diferentes.
+
+**Desfazer.** Vale para a última pontuação ou falta ainda não desfeita; o
+evento original fica no log, marcado em `undone_at`. Cronômetro e período não
+são desfeitos: exigiria guardar o estado anterior inteiro, e meio desfeito é
+pior que não desfeito.
+
+**Prorrogação.** Avançar para além do último quarto entra na prorrogação e já
+deixa o cronômetro com a duração do OT, parado. O botão "OT" do controle saiu:
+ele exigia um estado inalcançável e nunca pôde ser clicado.
+
+**Status.** O jogo entra em `live` na primeira pontuação ou quando o
+cronômetro começa a correr. Antes nada mudava o status, então o filtro "Ao
+vivo" ficava sempre vazio.
+
 ## Dados e permissões
 
 | Tabela                | Leitura                  | Escrita                               |
 | --------------------- | ------------------------ | ------------------------------------- |
-| `games`               | pública                  | dono (RLS) ou control_token (RPC)     |
-| `game_events`         | pública                  | dono (RLS) ou control_token (RPC)     |
-| `game_control_tokens` | só o dono                | só por trigger na criação do jogo     |
+| `games`               | pública                  | dono (RLS) ou control_token (funções)  |
+| `game_events`         | só o dono                | só pelas funções de ação               |
+| `game_control_tokens` | só o dono                | trigger na criação e rotação pelo dono |
 
-`games.user_id` aponta para `auth.users`. As colunas de aparência e regra
-(`home_team_color`, `away_team_color`, `bonus_foul_limit`) também passam pela
-lista fechada de `update_game_with_token`, então o operador pode ajustá-las
-com o token, mas não consegue tocar em `user_id` nem no placar final. `game_events` não tem `user_id`: a
-posse vem de `games` através de `game_id`.
+`games.user_id` aponta para `auth.users`. A leitura de `games` é pública de
+propósito: o placar existe para ser transmitido, e o tempo real do Supabase
+confere a mesma política para entregar as mudanças ao público. Em compensação,
+quem tem a chave anônima consegue listar os jogos (nomes de time e horários) —
+é o preço de não ter servidor próprio.
+
+O log de eventos saiu da leitura pública: ele só é lido na área do dono e o
+placar público não usa. As funções de ação gravam nele sem depender disso,
+porque rodam como `SECURITY DEFINER`.
 
 Quem opera o placar não precisa de conta — o segredo é o `control_token` na
-URL de controle. Ele é validado no banco pelas funções `update_game_with_token`,
-`add_game_event_with_token` e `finish_game_with_token`, que também aceitam o
-dono autenticado. Por isso o token mora em `game_control_tokens`, fora da
-tabela de leitura pública: antes ele vinha junto com o placar em toda consulta.
+URL de controle, validado dentro de cada função. O token mora em
+`game_control_tokens`, fora da tabela de leitura pública, e o dono pode girá-lo
+com `rotate_control_token` quando o link vazar: o anterior para de valer na
+hora.
+
+`update_game_with_token` cuida só da ficha. Placar, faltas, período,
+cronômetro e status saíram da lista: o status em especial permitia marcar
+`finished` por fora, sem congelar o placar final e sem o evento de
+encerramento.
+
+Há um teto de 20 jogos por conta por hora, cobrado por trigger. Não é limite
+de requisição de verdade, que precisaria de outra camada; evita só que uma
+conta encha a tabela sem ninguém perceber.
 
 Jogos criados antes do multi-usuário ficam com `user_id` nulo — seguem
 controláveis por quem tem o token, mas não aparecem em "Meus jogos".
