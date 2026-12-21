@@ -1,15 +1,26 @@
-import { Copy, ExternalLink, QrCode, SlidersHorizontal } from 'lucide-react'
+import {
+  Copy,
+  ExternalLink,
+  QrCode,
+  RefreshCw,
+  SlidersHorizontal,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import AdminShell from '../../components/admin/AdminShell'
 import GameStatusBadge from '../../components/admin/GameStatusBadge'
 import ControlQRModal from '../../components/control/ControlQRModal'
 import Button from '../../components/ui/Button'
+import Modal from '../../components/ui/Modal'
 import { useAuth } from '../../hooks/useAuth'
 import { useGame } from '../../hooks/useGame'
 import { useGameClock } from '../../hooks/useGameClock'
 import { useGameEvents } from '../../hooks/useGameEvents'
-import { fetchGameControlToken } from '../../hooks/useGameActions'
+import {
+  describeActionError,
+  fetchGameControlToken,
+  rotateControlToken,
+} from '../../hooks/useGameActions'
 import { useToast } from '../../hooks/useToast'
 import { formatClock } from '../../lib/clock'
 import {
@@ -32,6 +43,8 @@ export default function AdminGamePage() {
 
   const [controlToken, setControlToken] = useState(null)
   const [showQRModal, setShowQRModal] = useState(false)
+  const [showRotateModal, setShowRotateModal] = useState(false)
+  const [rotating, setRotating] = useState(false)
 
   const isOwner = !!user && !!game && game.user_id === user.id
 
@@ -66,6 +79,21 @@ export default function AdminGamePage() {
     typeof window === 'undefined'
       ? ''
       : `${window.location.origin}${controlPath}`
+
+  // O QR code circula em grupo de time e antes não havia como revogar.
+  async function handleRotateToken() {
+    setRotating(true)
+    try {
+      setControlToken(await rotateControlToken(id))
+      setShowRotateModal(false)
+      addToast('Novo link gerado. O anterior deixou de funcionar.', 'success')
+    } catch (err) {
+      console.error('Erro ao girar o token de controle:', err)
+      addToast(describeActionError(err, 'Não foi possível gerar um novo link.'))
+    } finally {
+      setRotating(false)
+    }
+  }
 
   async function handleCopyControlUrl() {
     try {
@@ -209,6 +237,16 @@ export default function AdminGamePage() {
           <QrCode size={16} />
           QR do controle
         </Button>
+
+        <Button
+          variant="ghost"
+          onClick={() => setShowRotateModal(true)}
+          disabled={!controlToken}
+          className="gap-2"
+        >
+          <RefreshCw size={16} />
+          Gerar novo link
+        </Button>
       </section>
 
       {/* Histórico do jogo */}
@@ -273,6 +311,29 @@ export default function AdminGamePage() {
         onClose={() => setShowQRModal(false)}
         url={controlUrl}
       />
+
+      <Modal
+        isOpen={showRotateModal}
+        onClose={() => setShowRotateModal(false)}
+        title="Gerar novo link de controle"
+      >
+        <p className="text-sm text-foreground-muted">
+          O link e o QR code atuais deixam de funcionar na hora. Quem estiver
+          operando o placar precisa receber o link novo para continuar.
+        </p>
+        <div className="mt-6 flex justify-end gap-3">
+          <Button
+            variant="secondary"
+            onClick={() => setShowRotateModal(false)}
+            disabled={rotating}
+          >
+            Cancelar
+          </Button>
+          <Button onClick={handleRotateToken} disabled={rotating}>
+            {rotating ? 'Gerando...' : 'Gerar novo link'}
+          </Button>
+        </div>
+      </Modal>
     </AdminShell>
   )
 }
