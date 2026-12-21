@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useModalDialog } from '../../hooks/useModalDialog'
 import '../../styles/ui.css'
 
 /**
@@ -26,37 +26,30 @@ export default function Sheet({
   closeLabel = 'OK',
   children,
 }) {
-  useEffect(() => {
-    if (!isOpen) return undefined
-    /** @param {KeyboardEvent} event */
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen) return null
+  const dialogProps = useModalDialog(isOpen, onClose)
 
   return (
-    <div className="ui-root fixed inset-0 z-50">
-      <div className="ui-scrim" onClick={onClose} role="presentation" />
-      <div className="ui-sheet" role="dialog" aria-modal="true" aria-label={title}>
-        <span className="ui-sheet__grabber" />
-        {title && (
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="ui-title">{title}</h2>
-            <button
-              onClick={onClose}
-              className="ui-btn ui-btn--plain"
-              style={{ fontWeight: 600, paddingRight: 0 }}
-            >
-              {closeLabel}
-            </button>
-          </div>
-        )}
-        {children}
-      </div>
-    </div>
+    <dialog {...dialogProps} className="ui-root ui-dialog" aria-label={title}>
+      {/* O conteúdo só existe enquanto a folha está aberta, como antes: há
+          folha que monta QR code e campo com estado próprio. */}
+      {isOpen && (
+        <div className="ui-sheet">
+          <span className="ui-sheet__grabber" />
+          {title && (
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="ui-title">{title}</h2>
+              <button
+                onClick={onClose}
+                className="ui-btn ui-btn--plain"
+                style={{ fontWeight: 600, paddingRight: 0 }}
+              >
+                {closeLabel}
+              </button>
+            </div>
+          )}
+          {children}
+        </div>
+      )}
+    </dialog>
   )
 }
