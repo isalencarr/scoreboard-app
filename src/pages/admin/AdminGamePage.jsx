@@ -152,6 +152,7 @@ export default function AdminGamePage() {
       backTo="/admin"
       backLabel="Meus jogos"
       actions={<GameStatusBadge status={game.status} />}
+      liveBadgeHideFor={game.id}
     >
       {/* Estado atual, atualizado em tempo real */}
       <section className="ui-group mb-5 p-5">

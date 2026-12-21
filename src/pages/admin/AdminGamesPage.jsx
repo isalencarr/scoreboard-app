@@ -37,11 +37,10 @@ export default function AdminGamesPage() {
     <AdminShell
       title="Meus jogos"
       subtitle="Controle o placar, acompanhe o histórico e transmita a tela pública."
-      actions={
-        <Link to="/scoreboard/new">
-          <Button className="gap-1">
-            <Plus size={17} />
-            Novo jogo
+      navAction={
+        <Link to="/scoreboard/new" aria-label="Novo jogo">
+          <Button icon variant="plain" aria-label="Novo jogo">
+            <Plus size={22} />
           </Button>
         </Link>
       }

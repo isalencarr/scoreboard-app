@@ -413,6 +413,12 @@
   .ui-scrim {
     animation-duration: 1ms;
   }
+  .ui-nav__title {
+    transition-duration: 1ms;
+  }
+  .ui-live__dot {
+    animation: none;
+  }
 }
 
 /* ---------- Tipografia de página ---------- */
@@ -435,12 +441,20 @@
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 0.5px solid var(--ui-separator);
 }
+/* Sem desfoque, 82% deixa o conteúdo passar por baixo e brigar com o título
+   que a barra acabou de receber. */
+@supports not (backdrop-filter: blur(1px)) {
+  .ui-nav {
+    background: var(--ui-bg);
+  }
+}
 .ui-nav__inner {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 52px;
   padding: 0 16px;
+  position: relative;
 }
 
 /* ---------- Linha de lista tocável ---------- */
@@ -532,4 +546,94 @@
 }
 .ui-danger-text {
   color: var(--ui-danger);
+}
+
+/* ---------- Título que encolhe para dentro da barra ---------- */
+
+/* O título grande mora no conteúdo e some ao rolar; esta cópia aparece na
+   barra no lugar dele. É o movimento que separa uma barra nativa de uma
+   barra web, e custa só um IntersectionObserver. */
+.ui-nav__title {
+  position: absolute;
+  left: 50%;
+  max-width: 55%;
+  transform: translateX(-50%) translateY(6px);
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  transition:
+    opacity 200ms ease-in-out,
+    transform 200ms ease-in-out;
+}
+.ui-nav__title--shown {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------- Avatar da conta ---------- */
+
+.ui-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: var(--ui-fill-strong);
+  color: var(--ui-label);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform var(--ui-dur) var(--ui-spring),
+    opacity var(--ui-dur) ease-in-out;
+}
+.ui-avatar:active {
+  transform: scale(0.9);
+  opacity: 0.7;
+}
+
+/* ---------- Selo de jogo ao vivo ---------- */
+
+.ui-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-green) 16%, transparent);
+  color: var(--ui-green);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform var(--ui-dur) var(--ui-spring);
+}
+.ui-live:active {
+  transform: scale(0.94);
+}
+.ui-live__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: ui-pulse 1.6s ease-in-out infinite;
+}
+@keyframes ui-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
 }
