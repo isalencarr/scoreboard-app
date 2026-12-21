@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { setTelemetryUser } from '../lib/telemetry'
 import { AuthContext } from './AuthContext'
 
 /**
@@ -107,6 +108,11 @@ export function AuthProvider({ children }) {
       throw error
     }
   }, [])
+
+  // O relato de erro passa a identificar a conta pelo id, nunca pelo e-mail.
+  useEffect(() => {
+    setTelemetryUser(session?.user?.id ?? null)
+  }, [session])
 
   const value = useMemo(
     () => ({

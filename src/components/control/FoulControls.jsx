@@ -2,6 +2,7 @@ import { Minus, Plus } from 'lucide-react'
 import { useToast } from '../../hooks/useToast'
 import { addFouls, describeActionError } from '../../hooks/useGameActions'
 import { bonusFoulLimit } from '../../lib/gameRules'
+import { reportError } from '../../lib/telemetry'
 import Button from '../ui/Button'
 
 /**
@@ -31,7 +32,7 @@ export default function FoulControls({
     try {
       await addFouls(gameId, controlToken, team, delta)
     } catch (err) {
-      console.error('Erro ao atualizar faltas:', err)
+      reportError(err, { action: 'add_fouls', gameId, team, delta })
       addToast(
         describeActionError(
           err,

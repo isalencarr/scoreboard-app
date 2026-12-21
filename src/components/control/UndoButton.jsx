@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useToast } from '../../hooks/useToast'
 import { describeActionError, undoLastAction } from '../../hooks/useGameActions'
 import Button from '../ui/Button'
+import { reportError } from '../../lib/telemetry'
 
 /**
  * Desfaz a última pontuação ou falta.
@@ -25,7 +26,7 @@ export default function UndoButton({ gameId, controlToken }) {
       await undoLastAction(gameId, controlToken)
       addToast('Última ação desfeita.', 'success')
     } catch (err) {
-      console.error('Erro ao desfazer:', err)
+      reportError(err, { action: 'undo_last_action', gameId })
       addToast(describeActionError(err, 'Erro ao desfazer a última ação.'))
     } finally {
       setBusy(false)
