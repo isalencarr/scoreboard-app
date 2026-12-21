@@ -35,6 +35,10 @@ export default function UserMenu() {
       await signOut()
     } catch (err) {
       addToast(`Erro ao sair: ${err.message}`)
+    } finally {
+      // No sucesso o menu troca para "Entrar" e o estado deixa de importar,
+      // mas só se a sessão realmente limpar. Sem o finally, um sucesso que
+      // não derruba a sessão deixa o avatar girando para sempre.
       setBusy(false)
     }
   }
